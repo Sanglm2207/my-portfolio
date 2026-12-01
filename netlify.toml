@@ -1,7 +1,12 @@
-[[edge_functions]]
-  path = "/blog/*"
-  function = "og-blog"
+# Nếu là Bot mạng xã hội truy cập bài viết -> chuyển sang Backend Render lấy HTML Meta
+[[redirects]]
+  from = "/blog/:slug"
+  to = "https://my-portfolio-4beb.onrender.com/api/posts/og/:slug"
+  status = 200
+  force = true
+  conditions = { User-Agent = ["*facebookexternalhit*", "*Facebot*", "*Twitterbot*", "*LinkedInBot*", "*TelegramBot*", "*Zalo*", "*Discordbot*", "*Slackbot*", "*WhatsApp*"] }
 
+# Người dùng thật -> trả về React SPA bình thường
 [[redirects]]
   from = "/*"
   to = "/index.html"

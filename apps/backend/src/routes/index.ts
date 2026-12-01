@@ -7,6 +7,7 @@ import {
   votePost,
   voteComment,
   deletePostBySlug,
+  getPostOgMeta,
 } from '../controllers/blog.controller';
 import { handleContactSubmit } from '../controllers/contact.controller';
 
@@ -20,6 +21,8 @@ router.post('/posts/:postId/comments', addComment);
 router.post('/posts/:postId/vote', votePost);
 router.post('/posts/comments/:commentId/vote', voteComment);
 router.delete('/posts/slug/:slug', deletePostBySlug);
+
+router.get('/og/:slug', getPostOgMeta);
 
 router.post('/contact', handleContactSubmit);
 

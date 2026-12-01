@@ -281,3 +281,54 @@ export const deletePostBySlug = async (req: Request, res: Response): Promise<voi
     });
   }
 };
+
+// apps/backend/src/controllers/post.controller.ts
+export const getPostOgMeta = async (req: Request, res: Response): Promise<void> => {
+  const { slug } = req.params;
+  const fallbackImage = 'https://kaidev99.netlify.app/images/hero-illustration.png';
+
+  try {
+    const post = await PostModel.findOne({ slug });
+
+    if (!post) {
+      res.redirect(302, `https://kaidev99.netlify.app/blog/${slug}`);
+      return;
+    }
+
+    const title = post.title.replace(/"/g, '&quot;');
+    const description = (post.summary || '').replace(/"/g, '&quot;');
+
+    // Lấy coverImage -> nếu không có thì lấy ảnh đầu tiên trong content -> fallback
+    const imgMatch = post.content?.match(/<img[^>]+src=["']([^"']+)["']/i);
+    const contentImg = imgMatch?.[1]?.replace(/&amp;/g, '&');
+    let image = contentImg || fallbackImage;
+
+    if (image.startsWith('/')) {
+      image = `https://kaidev99.netlify.app${image}`;
+    }
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.status(200).send(`<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>${title} | Kai Dev</title>
+    <meta name="description" content="${description}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://kaidev99.netlify.app/blog/${slug}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:image" content="${image}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${image}" />
+  </head>
+  <body></body>
+</html>`);
+  } catch {
+    res.redirect(302, `https://kaidev99.netlify.app/blog/${slug}`);
+  }
+};
