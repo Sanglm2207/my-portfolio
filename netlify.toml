@@ -6,6 +6,12 @@
   force = true
   conditions = { User-Agent = ["*facebookexternalhit*", "*Facebot*", "*Twitterbot*", "*LinkedInBot*", "*TelegramBot*", "*Zalo*", "*Discordbot*", "*Slackbot*", "*WhatsApp*"] }
 
+[[redirects]]
+  from = "/blog/*"
+  to = "https://my-portfolio-4beb.onrender.com/api/posts/og/:splat"
+  status = 200
+  force = true
+  
 # Người dùng thật -> trả về React SPA bình thường
 [[redirects]]
   from = "/*"
