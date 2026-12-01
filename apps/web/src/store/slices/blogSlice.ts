@@ -1,6 +1,12 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { AxiosError } from 'axios';
-import { IApiResponse, IBlogPost, IComment, ICommentPayload, ICreatePostRequest } from '@portfolio/shared';
+import {
+  IApiResponse,
+  IBlogPost,
+  IComment,
+  ICommentPayload,
+  ICreatePostRequest,
+} from '@portfolio/shared';
 import { axiosClient } from '../../api/axiosClient';
 
 interface BlogState {
@@ -10,6 +16,17 @@ interface BlogState {
   loading: boolean;
   submitting: boolean;
   error: string | null;
+}
+
+interface VoteResult {
+  _id: string;
+  upvotes: number;
+  downvotes: number;
+}
+
+interface VotePayload {
+  upDelta: number;
+  downDelta: number;
 }
 
 const initialState: BlogState = {
@@ -23,7 +40,7 @@ const initialState: BlogState = {
 
 const extractErrorMessage = (err: unknown): string => {
   const axiosErr = err as AxiosError<IApiResponse>;
-  return axiosErr.response?.data?.message || 'Đã có lỗi xảy ra, vui lòng thử lại.';
+  return axiosErr.response?.data?.message || 'An error occurred. Please try again.';
 };
 
 export const fetchPosts = createAsyncThunk<IBlogPost[], void, { rejectValue: string }>(
@@ -44,7 +61,9 @@ export const fetchPostDetail = createAsyncThunk<
   { rejectValue: string }
 >('blog/fetchPostDetail', async (slug, { rejectWithValue }) => {
   try {
-    const res = await axiosClient.get<IApiResponse<{ post: IBlogPost; comments: IComment[] }>>(`/posts/${slug}`);
+    const res = await axiosClient.get<IApiResponse<{ post: IBlogPost; comments: IComment[] }>>(
+      `/posts/${slug}`
+    );
     if (!res.data.data) throw new Error('No data');
     return res.data.data;
   } catch (err) {
@@ -72,6 +91,40 @@ export const submitComment = createAsyncThunk<
 >('blog/submitComment', async ({ postId, payload }, { rejectWithValue }) => {
   try {
     const res = await axiosClient.post<IApiResponse<IComment>>(`/posts/${postId}/comments`, payload);
+    if (!res.data.data) throw new Error('No data');
+    return res.data.data;
+  } catch (err) {
+    return rejectWithValue(extractErrorMessage(err));
+  }
+});
+
+export const voteOnPost = createAsyncThunk<
+  VoteResult,
+  { postId: string } & VotePayload,
+  { rejectValue: string }
+>('blog/votePost', async ({ postId, upDelta, downDelta }, { rejectWithValue }) => {
+  try {
+    const res = await axiosClient.post<IApiResponse<VoteResult>>(`/posts/${postId}/vote`, {
+      upDelta,
+      downDelta,
+    });
+    if (!res.data.data) throw new Error('No data');
+    return res.data.data;
+  } catch (err) {
+    return rejectWithValue(extractErrorMessage(err));
+  }
+});
+
+export const voteOnComment = createAsyncThunk<
+  VoteResult,
+  { commentId: string } & VotePayload,
+  { rejectValue: string }
+>('blog/voteComment', async ({ commentId, upDelta, downDelta }, { rejectWithValue }) => {
+  try {
+    const res = await axiosClient.post<IApiResponse<VoteResult>>(
+      `/posts/comments/${commentId}/vote`,
+      { upDelta, downDelta }
+    );
     if (!res.data.data) throw new Error('No data');
     return res.data.data;
   } catch (err) {
@@ -136,11 +189,26 @@ const blogSlice = createSlice({
       })
       .addCase(submitComment.fulfilled, (state, action) => {
         state.submitting = false;
-        state.comments.unshift(action.payload);
+        state.comments.push(action.payload);
       })
       .addCase(submitComment.rejected, (state, action) => {
         state.submitting = false;
         state.error = action.payload ?? null;
+      })
+      // Vote on post
+      .addCase(voteOnPost.fulfilled, (state, action) => {
+        if (state.currentPost && state.currentPost._id === action.payload._id) {
+          state.currentPost.upvotes = action.payload.upvotes;
+          state.currentPost.downvotes = action.payload.downvotes;
+        }
+      })
+      // Vote on comment
+      .addCase(voteOnComment.fulfilled, (state, action) => {
+        const target = state.comments.find((c) => c._id === action.payload._id);
+        if (target) {
+          target.upvotes = action.payload.upvotes;
+          target.downvotes = action.payload.downvotes;
+        }
       });
   },
 });

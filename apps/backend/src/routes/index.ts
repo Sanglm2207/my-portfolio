@@ -1,21 +1,24 @@
 import { Router } from 'express';
-import { handleContactSubmit } from '../controllers/contact.controller';
 import {
   getAllPosts,
   getPostBySlug,
   createPost,
-  addCommentToPost,
+  addComment,
+  votePost,
+  voteComment,
 } from '../controllers/blog.controller';
+import { handleContactSubmit } from '../controllers/contact.controller';
 
 const router = Router();
 
-// Contact route
-router.post('/contact', handleContactSubmit);
-
-// Blog routes
+// Blog Routes
 router.get('/posts', getAllPosts);
 router.get('/posts/:slug', getPostBySlug);
-router.post('/posts', createPost); // API phụ trợ để seed/tạo bài viết nhanh
-router.post('/posts/:postId/comments', addCommentToPost);
+router.post('/posts', createPost);
+router.post('/posts/:postId/comments', addComment);
+router.post('/posts/:postId/vote', votePost);
+router.post('/posts/comments/:commentId/vote', voteComment);
+
+router.post('/contact', handleContactSubmit);
 
 export default router;

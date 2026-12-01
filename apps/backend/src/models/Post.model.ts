@@ -5,8 +5,12 @@ export interface IPostDocument extends Document {
   slug: string;
   summary: string;
   content: string;
+  author: string;
+  views: number;
   tags: string[];
   readingTime: number;
+  upvotes: number;
+  downvotes: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,8 +21,12 @@ const PostSchema = new Schema<IPostDocument>(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     summary: { type: String, required: true, trim: true },
     content: { type: String, required: true },
+    author: { type: String, default: 'Kai Dev', trim: true },
+    views: { type: Number, default: 0 },
     tags: [{ type: String, trim: true }],
     readingTime: { type: Number, default: 1 },
+    upvotes: { type: Number, default: 0 },
+    downvotes: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

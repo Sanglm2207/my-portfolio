@@ -21,6 +21,7 @@ export const BlogCreatePage: React.FC = () => {
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
+  const [author, setAuthor] = useState('Kai Dev');
   const [summary, setSummary] = useState('');
   const [tagsInput, setTagsInput] = useState('');
   const [content, setContent] = useState('');
@@ -37,7 +38,7 @@ export const BlogCreatePage: React.FC = () => {
       .map((t) => t.trim())
       .filter(Boolean);
 
-    const result = await dispatch(createNewPost({ title, slug, summary, content, tags }));
+    const result = await dispatch(createNewPost({ title, slug, author, summary, content, tags }));
     if (createNewPost.fulfilled.match(result)) {
       navigate(`/blog/${result.payload.slug}`);
     }
@@ -45,60 +46,90 @@ export const BlogCreatePage: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-zinc-900">Viết bài Blog mới</h1>
+      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#26231F]">
+        Write a New Article
+      </h1>
 
-      {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
+      {error && (
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-zinc-700 mb-1">Tiêu đề bài viết *</label>
+          <label className="block text-sm font-semibold text-[#26231F] mb-1.5">
+            Article Title *
+          </label>
           <input
             type="text"
             required
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
-            placeholder="Ví dụ: Kiến trúc Monorepo với Turborepo"
-            className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-900"
+            placeholder="e.g., Mastering Redis in Production: Caching to Distributed Locks"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-white text-sm focus:outline-none focus:border-[#2B2824]"
           />
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">Slug (URL) *</label>
+            <label className="block text-sm font-semibold text-[#26231F] mb-1.5">
+              URL Slug *
+            </label>
             <input
               type="text"
               required
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 bg-zinc-50 text-sm focus:outline-none focus:border-zinc-900"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-[#F5F1E8]/60 text-sm focus:outline-none focus:border-[#2B2824]"
             />
           </div>
+
           <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">Tags (cách nhau dấu phẩy)</label>
+            <label className="block text-sm font-semibold text-[#26231F] mb-1.5">
+              Author *
+            </label>
+            <input
+              type="text"
+              required
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-white text-sm focus:outline-none focus:border-[#2B2824]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-[#26231F] mb-1.5">
+              Tags (comma separated)
+            </label>
             <input
               type="text"
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
-              placeholder="React, TypeScript, Node.js"
-              className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-900"
+              placeholder="Redis, Node.js, System Design"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-white text-sm focus:outline-none focus:border-[#2B2824]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-zinc-700 mb-1">Tóm tắt ngắn *</label>
+          <label className="block text-sm font-semibold text-[#26231F] mb-1.5">
+            Short Summary *
+          </label>
           <textarea
             rows={2}
             required
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
-            placeholder="Mô tả ngắn gọn nội dung bài viết..."
-            className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-sm focus:outline-none focus:border-zinc-900"
+            placeholder="Brief overview of what readers will learn..."
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-white text-sm focus:outline-none focus:border-[#2B2824]"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-zinc-700 mb-1">Nội dung bài viết *</label>
+          <label className="block text-sm font-semibold text-[#26231F] mb-1.5">
+            Content *
+          </label>
           <TiptapEditor content={content} onChange={setContent} />
         </div>
 
@@ -106,16 +137,16 @@ export const BlogCreatePage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/blog')}
-            className="px-4 py-2 rounded-lg border border-zinc-300 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+            className="px-5 py-2.5 rounded-full border border-[#DCD5C9] bg-white text-sm font-semibold text-[#3D3A36] hover:bg-[#F5F1E8] transition-colors cursor-pointer"
           >
-            Hủy
+            Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="px-5 py-2 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:opacity-50"
+            className="px-6 py-2.5 rounded-full bg-[#2B2824] text-[#FAF8F5] text-sm font-semibold hover:bg-[#1A1815] disabled:opacity-50 transition-colors cursor-pointer"
           >
-            {submitting ? 'Đang xuất bản...' : 'Xuất bản bài viết'}
+            {submitting ? 'Publishing...' : 'Publish Article'}
           </button>
         </div>
       </form>

@@ -6,38 +6,47 @@ export interface IContactRequest {
 }
 
 export interface IComment {
-  _id?: string;
+  _id: string;
   postId: string;
+  parentId?: string | null;
   authorName: string;
-  authorPhone: string;
+  maskedPhone: string;
   content: string;
+  upvotes: number;
+  downvotes: number;
   createdAt: string;
 }
 
 export interface ICommentPayload {
-  content: string;
   authorName?: string;
   authorPhone?: string;
+  content: string;
+  parentId?: string | null;
 }
 
 export interface ICreatePostRequest {
   title: string;
   slug: string;
+  author: string;
   summary: string;
-  content: string; // HTML string xuất từ Tiptap editor.getHTML()
-  tags?: string[];
+  content: string;
+  tags: string[];
 }
 
 export interface IBlogPost {
   _id: string;
   title: string;
   slug: string;
+  author: string;
   summary: string;
   content: string;
   tags: string[];
   readingTime: number;
+  views: number;
+  upvotes: number;
+  downvotes: number;
   createdAt: string;
-  updatedAt?: string;
+  updatedAt: string;
 }
 
 export interface IApiResponse<T = null> {
@@ -45,3 +54,5 @@ export interface IApiResponse<T = null> {
   message: string;
   data?: T;
 }
+
+export * from './types/blog.types';

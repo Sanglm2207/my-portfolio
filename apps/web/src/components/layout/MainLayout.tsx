@@ -1,8 +1,15 @@
 import React from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import portfolioData from '../../data/portfolio.json';
+import { Footer } from './Footer';
 
 export const MainLayout: React.FC = () => {
+  const location = useLocation();
+  const isBlogDetail =
+    location.pathname.startsWith('/blog/') && location.pathname !== '/blog/new';
+
+  const { profile } = portfolioData;
+
   const navItems = [
     { to: '/', label: 'Home' },
     { to: '/about', label: 'About' },
@@ -11,13 +18,17 @@ export const MainLayout: React.FC = () => {
     { to: '/contact', label: 'Contact' },
   ];
 
+  const containerWidth = isBlogDetail ? 'max-w-6xl' : 'max-w-5xl';
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-30 bg-zinc-50/80 backdrop-blur-md border-b border-zinc-200">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <NavLink to="/" className="font-bold text-lg tracking-tight text-zinc-900">
-            {portfolioData.profile.name}
-            <span className="text-zinc-400">.</span>
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#26231F]">
+      {/* ================= HEADER ================= */}
+      <header className="sticky top-0 z-30 bg-[#FAF8F5]/85 backdrop-blur-md border-b border-[#EAE5DC]">
+        <div
+          className={`${containerWidth} mx-auto px-6 h-16 flex items-center justify-between transition-all`}
+        >
+          <NavLink to="/" className="font-bold text-lg tracking-tight text-[#26231F]">
+            {profile.name}
           </NavLink>
 
           <nav className="flex items-center gap-6">
@@ -27,8 +38,10 @@ export const MainLayout: React.FC = () => {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `text-sm font-medium transition-colors ${
-                    isActive ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'
+                  `text-sm transition-colors ${
+                    isActive
+                      ? 'text-[#26231F] font-semibold underline underline-offset-4 decoration-[#C4B9A8]'
+                      : 'text-[#6E6961] hover:text-[#26231F]'
                   }`
                 }
               >
@@ -39,13 +52,13 @@ export const MainLayout: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-12">
+      {/* ================= MAIN CONTENT ================= */}
+      <main className={`flex-1 ${containerWidth} w-full mx-auto px-6 py-12 sm:py-16`}>
         <Outlet />
       </main>
 
-      <footer className="border-t border-zinc-200 py-8 text-center text-sm text-zinc-500">
-        © {new Date().getFullYear()} {portfolioData.profile.name}. Built with React 19 & TypeScript.
-      </footer>
+      {/* ================= FOOTER ================= */}
+      <Footer containerWidth={containerWidth} />
     </div>
   );
 };

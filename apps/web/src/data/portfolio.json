@@ -1,71 +1,316 @@
 {
   "profile": {
     "name": "Kai Dev",
-    "role": "Fullstack Software Engineer",
-    "tagline": "Xây dựng kiến trúc Backend hiệu năng cao và giao diện Web tối giản, hiện đại.",
-    "bio": "Lập trình viên Fullstack tập trung vào hệ sinh thái TypeScript, Node.js, Java Spring Boot và React. Yêu thích Clean Code, kiến trúc hệ thống phân tán và tối ưu trải nghiệm người dùng.",
-    "location": "Hà Nội, Việt Nam",
-    "email": "contact@kaidev99.com",
-    "availability": "Sẵn sàng cho các dự án Freelance & Remote",
+    "greeting": "Hi, I'm Kai.",
+    "heroImage": "/images/hero-illustration.png",
+    "cvUrl": "/cv.pdf",
+    "headlineHighlighted": [
+      "Software Developer",
+      "with 6+ years' experience"
+    ],
+    "headlineNormal": [
+      "Scalable systems &",
+      "clean architecture"
+    ],
+    "subHeadline": "I architect, scale, and ship resilient production systems from zero to millions of users.",
+    "ctaDescriptionNormal": "Facing a technical bottleneck or scaling challenge?",
+    "ctaDescriptionBold": "Let's discuss the architecture, trade-offs, and build a solution that lasts.",
+    "role": "Software Developer",
+    "bio": "Software Developer focused on the TypeScript, Node.js, Java Spring Boot, and React ecosystems. Passionate about Clean Code, distributed systems architecture, and optimizing user experiences.",
+    "location": "Hanoi, Vietnam",
+    "email": "sanglm2207@gmail.com",
     "socials": [
-      { "name": "GitHub", "url": "https://github.com" },
-      { "name": "LinkedIn", "url": "https://linkedin.com" }
+      {
+        "name": "GitHub",
+        "url": "https://github.com/sanglm2207"
+      },
+      {
+        "name": "LinkedIn",
+        "url": "https://linkedin.com/in/kaidev99"
+      },
+      {
+        "name": "Email",
+        "url": "mailto:sanglm2207@gmail.com"
+      }
     ]
   },
-  "skills": [
+  "stats": [
     {
-      "category": "Backend & Database",
-      "items": ["Node.js", "TypeScript", "Java 21/25", "Spring Boot", "PostgreSQL", "MongoDB", "Redis", "Kafka"]
+      "value": "6+",
+      "label": "YEARS EXPERIENCE"
     },
     {
-      "category": "Frontend & Mobile",
-      "items": ["React 19", "Next.js", "Redux Toolkit", "Tailwind CSS", "React Native"]
+      "value": "25+",
+      "label": "PROJECTS BUILT"
     },
     {
-      "category": "DevOps & Tools",
-      "items": ["Docker", "Kubernetes", "AWS (S3, EC2)", "GitHub Actions", "Turborepo"]
+      "value": "100%",
+      "label": "COMMITMENT"
+    }
+  ],
+  "about": {
+    "headline": "Software developer passionate about system architecture, performance optimization, and the open road.",
+    "paragraphs": [
+      "Hi, I'm Kai. My engineering journey began with Java and high-volume backend data processing systems, and has since expanded across the full product lifecycle—from distributed backends and cloud infrastructure to modern web and mobile interfaces.",
+      "To me, a great system isn't just fast—it must be maintainable, architecturally sound, and solve real business problems. Outside of work, I spend my time exploring data engineering, reading, and capturing everyday moments through a lens."
+    ],
+    "highlights": [
+      {
+        "title": "System Architecture & High-Scale",
+        "description": "Architecting microservices, cutting API latency below 50ms, and handling tens of thousands of concurrent requests with caching and message queues."
+      },
+      {
+        "title": "Database & Data Engineering",
+        "description": "Optimizing complex SQL/PL-SQL queries, designing multi-tenant data models across PostgreSQL, MySQL, MongoDB, and Redis, and building ETL pipelines."
+      },
+      {
+        "title": "End-to-End Product Delivery",
+        "description": "Leading technical execution from business analysis and core architecture to Docker/Kubernetes CI/CD pipelines and production operations."
+      }
+    ]
+  },
+  "education": [
+    {
+      "id": "edu-1",
+      "school": "FPT Polytechnic",
+      "degree": "Bachelor of Information Technology",
+      "period": "2017 - 2020",
+      "details": "Graduated in Information Technology with a focus on Software Engineering and Information Systems."
+    },
+    {
+      "id": "edu-2",
+      "school": "FUNiX Online Education",
+      "degree": "Data Engineer Certification",
+      "period": "2022 - 2023",
+      "details": "Completed intensive training in AWS Data Engineering, Big Data with Apache Spark, Data Pipeline Architecture, and Database Management Systems."
     }
   ],
   "experiences": [
     {
       "id": "exp-1",
-      "role": "Freelance Fullstack Developer",
-      "company": "Self-Employed",
-      "period": "2024 - Hiện tại",
-      "description": "Thiết kế kiến trúc hệ thống, phát triển ứng dụng web và mobile trọn gói cho khách hàng trong và ngoài nước."
+      "role": "Remote Freelance Software Developer & Backend Architect",
+      "company": "Independent Consultant",
+      "period": "2024 - Present",
+      "description": "Providing architectural consulting and end-to-end development for web and mobile platforms (Node.js, Java Spring Boot, React, Next.js) for domestic and international clients.",
+      "achievements": [
+        "Architected a multi-branch property management system (Rentix) and a high-concurrency real-time messaging platform (Moji Chat).",
+        "Implemented automated CI/CD workflows using Docker and GitHub Actions, cutting release times by 70%."
+      ]
     },
     {
       "id": "exp-2",
       "role": "Software Developer",
-      "company": "FUNiX Online Education",
+      "company": "FUNiX Online Education., JSC",
       "period": "2022 - 2024",
-      "description": "Phát triển các module hệ thống LMS, tối ưu hóa truy vấn database và API hiệu năng cao."
+      "description": "Developed core modules for the Learning Management System (LMS), optimized API performance, and provided technical mentorship to the engineering team.",
+      "achievements": [
+        "Refactored and optimized critical PL/SQL procedures and APIs, reducing response times by 45% on high-traffic pages.",
+        "Built real-time learning progress tracking features serving tens of thousands of online students."
+      ]
+    },
+    {
+      "id": "exp-3",
+      "role": "Junior Backend Developer",
+      "company": "ITSOL Technology Resources & Solutions., JSC",
+      "period": "2020 - 2022",
+      "description": "Built data ETL pipelines, REST/SOAP services, and worked onsite supporting Viettel Cyber Security.",
+      "achievements": [
+        "Developed cybersecurity data ingestion and normalization pipelines using Spring Framework and ZK.",
+        "Ensured high availability and security compliance for internal integration services."
+      ]
+    },
+    {
+      "id": "exp-4",
+      "role": "Fresher Java Developer",
+      "company": "Thuan Thanh Technology Solutions Co., Ltd",
+      "period": "2019 - 2020",
+      "description": "Contributed to enterprise web application development built on Java and relational databases.",
+      "achievements": [
+        "Implemented CRUD modules, statistical reporting features, and UI/UX refinements."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "category": "Backend & Distributed Systems",
+      "items": [
+        "Java 17/21/25",
+        "Spring Boot",
+        "Node.js",
+        "NestJS",
+        "Python (FastAPI)",
+        "REST & WebSocket",
+        "Apache Kafka",
+        "RabbitMQ"
+      ]
+    },
+    {
+      "category": "Database & Data Engineering",
+      "items": [
+        "PostgreSQL",
+        "MySQL",
+        "MongoDB",
+        "Redis",
+        "PL/SQL",
+        "Apache Spark",
+        "Apache Airflow",
+        "Pandas"
+      ]
+    },
+    {
+      "category": "Frontend & Mobile",
+      "items": [
+        "TypeScript",
+        "React 19",
+        "Next.js",
+        "Redux Toolkit",
+        "Tailwind CSS",
+        "React Native (Expo)"
+      ]
+    },
+    {
+      "category": "DevOps & Cloud",
+      "items": [
+        "Docker",
+        "Kubernetes",
+        "AWS (S3, EC2, RDS)",
+        "GitHub Actions",
+        "Linux",
+        "Turborepo"
+      ]
+    }
+  ],
+  "hobbies": [
+    {
+      "icon": "coffee",
+      "title": "Café & Deep Work",
+      "description": "Starting the day at 5:30 AM with a cup of black coffee, reading technical documentation, and working from quiet café corners."
+    },
+    {
+      "icon": "bike",
+      "title": "Cycling & Running",
+      "description": "Keeping up a morning running routine and maintaining my 21-speed bicycle for rides around Hanoi."
+    },
+    {
+      "icon": "compass",
+      "title": "Motorbike Camping & Travel",
+      "description": "Enjoying solo motorbike road trips, camping by lakes and streams, and exploring new destinations across Vietnam."
+    },
+    {
+      "icon": "book",
+      "title": "Reading & Video Editing",
+      "description": "Curating a digital library of over 7,000 e-books and occasionally editing short films capturing moments on the road."
+    }
+  ],
+  "gallery": [
+    {
+      "id": "img-1",
+      "src": "/images/gallery/workspace.jpg",
+      "caption": "Full-frame perspective — ready for every engineering challenge",
+      "location": "Hanoi",
+      "span": "col-span-2 row-span-2"
+    },
+    {
+      "id": "img-2",
+      "src": "/images/gallery/cafe-work.jpg",
+      "caption": "An afternoon of remote work at a favorite café spot",
+      "location": "Hanoi",
+      "span": "col-span-1 row-span-1"
+    },
+    {
+      "id": "img-3",
+      "src": "/images/gallery/camping.jpg",
+      "caption": "Weekend stroll and unwinding away from the screen",
+      "location": "Ho Chi Minh City",
+      "span": "col-span-1 row-span-1"
+    },
+    {
+      "id": "img-4",
+      "src": "/images/gallery/travel-sea.jpg",
+      "caption": "The iconic lonely tree under the sun and sea breeze",
+      "location": "Phu Quy Island",
+      "span": "col-span-1 row-span-1"
+    },
+    {
+      "id": "img-5",
+      "src": "/images/gallery/tech-event.jpg",
+      "caption": "Peaceful sunset by the coast of Phu Quy Island",
+      "location": "Phu Quy Island",
+      "span": "col-span-1 row-span-1"
     }
   ],
   "projects": [
     {
       "id": "proj-1",
       "title": "Modern Portfolio & Blog Monorepo",
-      "description": "Hệ thống Portfolio cá nhân tích hợp Blog có trình soạn thảo Rich Text và bình luận xác thực qua Cookie.",
-      "techStack": ["Turborepo", "React 19", "Node.js", "MongoDB", "Tailwind CSS", "Docker"],
+      "category": "Fullstack",
+      "period": "2026",
+      "description": "A personal portfolio and technical blogging platform built with a Turborepo monorepo architecture, featuring a rich-text Tiptap editor, dynamic SEO sitemap, and 24-hour cookie-persisted guest commenting.",
+      "highlights": [
+        "Configured strict TypeScript across shared packages, Express REST API, and React 19 client.",
+        "Implemented HTML sanitization, dynamic reading time calculation, and view counters."
+      ],
+      "techStack": ["Turborepo", "React 19", "Node.js", "TypeScript", "MongoDB", "Tailwind CSS", "Docker"],
       "githubUrl": "https://github.com",
       "liveUrl": "https://kaidev99.com",
       "featured": true
     },
     {
       "id": "proj-2",
-      "title": "Moji Real-time Chat",
-      "description": "Ứng dụng nhắn tin thời gian thực hỗ trợ phòng chat nhóm, trạng thái trực tuyến và chia sẻ tệp tin.",
-      "techStack": ["Node.js", "WebSocket", "React", "TypeScript", "Redis"],
+      "title": "Rentix — Multi-Branch Property Management",
+      "category": "Backend & System",
+      "period": "2025 - 2026",
+      "description": "An end-to-end boarding house and apartment management platform designed for multi-tenant cost splitting, automated utility billing, and real-time occupancy tracking.",
+      "highlights": [
+        "Designed flexible utility metering and automated monthly invoice generation workflows.",
+        "Optimized database indexing and Redis caching for fast dashboard analytics."
+      ],
+      "techStack": ["TypeScript", "Node.js", "MongoDB", "Redis", "React", "Docker"],
       "githubUrl": "https://github.com",
       "liveUrl": "",
       "featured": true
     },
     {
       "id": "proj-3",
-      "title": "Hệ thống Quản lý Nhà trọ (Rentix)",
-      "description": "Nền tảng quản lý phòng trọ đa chi nhánh, tự động tính toán tiền điện nước và xuất hóa đơn hàng tháng.",
-      "techStack": ["TypeScript", "NestJS", "PostgreSQL", "Next.js"],
+      "title": "Moji Real-Time Messaging Platform",
+      "category": "Fullstack",
+      "period": "2025",
+      "description": "Low-latency real-time chat application supporting direct messages, group channels, online presence indicators, and media file sharing.",
+      "highlights": [
+        "Built bi-directional event architecture using WebSockets and Redis Pub/Sub.",
+        "Delivered responsive chat UI with optimistic message updates."
+      ],
+      "techStack": ["Node.js", "WebSocket", "React", "TypeScript", "Redis", "Tailwind CSS"],
+      "githubUrl": "https://github.com",
+      "liveUrl": "",
+      "featured": true
+    },
+    {
+      "id": "proj-4",
+      "title": "Vietnam Administrative Boundaries Library",
+      "category": "Open Source",
+      "period": "2026",
+      "description": "An open-source TypeScript & Node.js library providing standardized two-tier Province–Commune administrative datasets backed by PostgreSQL.",
+      "highlights": [
+        "Published clean, zero-dependency type definitions for seamless integration into enterprise apps.",
+        "Automated data synchronization and validation pipelines."
+      ],
+      "techStack": ["TypeScript", "Node.js", "PostgreSQL", "Open Source"],
+      "githubUrl": "https://github.com",
+      "liveUrl": "",
+      "featured": false
+    },
+    {
+      "id": "proj-5",
+      "title": "Java 25 Microservices Reference Architecture",
+      "category": "Backend & System",
+      "period": "2026",
+      "description": "Production-grade microservices template featuring API Gateway rate limiting, centralized shared libraries, and resilient inter-service communication.",
+      "highlights": [
+        "Implemented Spring RestClient inter-service calls and gateway-level traffic throttling.",
+        "Containerized all services with multi-stage Docker builds."
+      ],
+      "techStack": ["Java 25", "Spring Boot", "Spring Cloud", "MongoDB", "Docker"],
       "githubUrl": "https://github.com",
       "liveUrl": "",
       "featured": false

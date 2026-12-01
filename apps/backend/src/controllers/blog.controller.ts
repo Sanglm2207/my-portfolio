@@ -1,50 +1,61 @@
 import { Request, Response } from 'express';
-import { IApiResponse, ICommentPayload, ICreatePostRequest } from '@portfolio/shared';
+import { z } from 'zod';
+import { IApiResponse, ICreatePostRequest } from '@portfolio/shared';
 import { PostModel } from '../models/Post.model';
 import { CommentModel } from '../models/Comment.model';
 import { calculateReadingTime, sanitizeTiptapContent } from '../utils/html.util';
-
-interface CommenterCookie {
-  authorName: string;
-  authorPhone: string;
-}
+import { maskPhoneNumber } from '../utils/phone.util';
 
 const COOKIE_NAME = 'portfolio_commenter';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+const createCommentSchema = z.object({
+  authorName: z.string().min(2, 'Name must be at least 2 characters').max(80).optional(),
+  authorPhone: z
+    .string()
+    .regex(/^(0|\+84)[0-9]{9,10}$/, 'Invalid phone number format')
+    .optional(),
+  content: z.string().min(1, 'Comment cannot be empty').max(2000),
+  parentId: z.string().nullable().optional(),
+});
+
+const voteSchema = z.object({
+  upDelta: z.number().int().min(-1).max(1),
+  downDelta: z.number().int().min(-1).max(1),
+});
+
+const serializeComment = (c: {
+  _id: unknown;
+  postId: unknown;
+  parentId?: unknown;
+  authorName: string;
+  authorPhone: string;
+  content: string;
+  upvotes?: number;
+  downvotes?: number;
+  createdAt: Date;
+}) => ({
+  _id: String(c._id),
+  postId: String(c.postId),
+  parentId: c.parentId ? String(c.parentId) : null,
+  authorName: c.authorName,
+  maskedPhone: maskPhoneNumber(c.authorPhone),
+  content: c.content,
+  upvotes: c.upvotes ?? 0,
+  downvotes: c.downvotes ?? 0,
+  createdAt: c.createdAt,
+});
 
 export const getAllPosts = async (_req: Request, res: Response<IApiResponse<unknown>>): Promise<void> => {
   try {
     const posts = await PostModel.find().select('-content').sort({ createdAt: -1 }).lean();
     res.status(200).json({
       success: true,
-      message: 'Lấy danh sách bài viết thành công',
+      message: 'Fetched posts successfully',
       data: posts,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Lỗi server khi lấy danh sách bài viết' });
-  }
-};
-
-export const getPostBySlug = async (
-  req: Request<{ slug: string }>,
-  res: Response<IApiResponse<unknown>>
-): Promise<void> => {
-  try {
-    const post = await PostModel.findOne({ slug: req.params.slug }).lean();
-    if (!post) {
-      res.status(404).json({ success: false, message: 'Không tìm thấy bài viết' });
-      return;
-    }
-
-    const comments = await CommentModel.find({ postId: post._id }).sort({ createdAt: -1 }).lean();
-
-    res.status(200).json({
-      success: true,
-      message: 'Lấy chi tiết bài viết thành công',
-      data: { post, comments },
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: 'Lỗi server khi lấy bài viết' });
+    res.status(500).json({ success: false, message: 'Server error while fetching posts' });
   }
 };
 
@@ -53,12 +64,12 @@ export const createPost = async (
   res: Response<IApiResponse<unknown>>
 ): Promise<void> => {
   try {
-    const { title, slug, summary, content, tags } = req.body;
+    const { title, slug, summary, content, author, tags } = req.body;
 
     if (!title?.trim() || !slug?.trim() || !summary?.trim() || !content?.trim()) {
       res.status(400).json({
         success: false,
-        message: 'Vui lòng nhập đầy đủ tiêu đề, slug, tóm tắt và nội dung bài viết.',
+        message: 'Please provide title, slug, summary, and content.',
       });
       return;
     }
@@ -71,102 +82,174 @@ export const createPost = async (
       slug: slug.trim().toLowerCase(),
       summary: summary.trim(),
       content: cleanHtml,
+      author: author?.trim() || 'Kai Dev',
       tags: tags ?? [],
       readingTime,
     });
 
     res.status(201).json({
       success: true,
-      message: 'Tạo bài viết thành công',
+      message: 'Post created successfully',
       data: newPost,
     });
   } catch (error) {
     console.error('Create Post Error:', error);
     res.status(400).json({
       success: false,
-      message: 'Không thể tạo bài viết (trùng slug hoặc dữ liệu không hợp lệ)',
+      message: 'Unable to create post (duplicate slug or invalid data)',
     });
   }
 };
 
-export const addCommentToPost = async (
-  req: Request<{ postId: string }, unknown, ICommentPayload>,
-  res: Response<IApiResponse<unknown>>
-): Promise<void> => {
+export const getPostBySlug = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { postId } = req.params;
-    const { content, authorName, authorPhone } = req.body;
+    const post = await PostModel.findOneAndUpdate(
+      { slug: req.params.slug },
+      { $inc: { views: 1 } },
+      { new: true }
+    ).lean();
 
-    if (!content || content.trim().length === 0) {
-      res.status(400).json({ success: false, message: 'Nội dung bình luận không được để trống' });
+    if (!post) {
+      res.status(404).json({ success: false, message: 'Post not found' });
       return;
     }
 
-    // Đọc thông tin từ cookie nếu có
-    let cookieData: CommenterCookie | null = null;
+    const rawComments = await CommentModel.find({ postId: post._id })
+      .sort({ createdAt: 1 })
+      .lean();
+
+    res.json({
+      success: true,
+      data: {
+        post,
+        comments: rawComments.map(serializeComment),
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: (error as Error).message });
+  }
+};
+
+export const addComment = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parsed = createCommentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ success: false, message: parsed.error.issues[0].message });
+      return;
+    }
+
+    let cookieData: { authorName?: string; authorPhone?: string } = {};
     if (req.cookies?.[COOKIE_NAME]) {
       try {
-        cookieData = JSON.parse(req.cookies[COOKIE_NAME]) as CommenterCookie;
+        cookieData = JSON.parse(req.cookies[COOKIE_NAME]);
       } catch {
-        cookieData = null;
+        cookieData = {};
       }
     }
 
-    // Ưu tiên thông tin mới gửi lên, nếu không có thì fallback về cookie
-    const finalName = authorName?.trim() || cookieData?.authorName;
-    const finalPhone = authorPhone?.trim() || cookieData?.authorPhone;
+    const finalName = parsed.data.authorName?.trim() || cookieData.authorName;
+    const finalPhone = parsed.data.authorPhone?.trim() || cookieData.authorPhone;
 
     if (!finalName || !finalPhone) {
       res.status(400).json({
         success: false,
-        message: 'Vui lòng cung cấp Tên và Số điện thoại để bình luận.',
+        message: 'Please provide your display name and phone number.',
       });
       return;
     }
 
-    // Validate số điện thoại cơ bản (VN)
-    const phoneRegex = /^(0|\+84)[0-9]{9,10}$/;
-    if (!phoneRegex.test(finalPhone)) {
-      res.status(400).json({
-        success: false,
-        message: 'Số điện thoại không hợp lệ.',
-      });
+    const post = await PostModel.findById(req.params.postId);
+    if (!post) {
+      res.status(404).json({ success: false, message: 'Post not found' });
       return;
     }
 
-    const postExists = await PostModel.exists({ _id: postId });
-    if (!postExists) {
-      res.status(404).json({ success: false, message: 'Bài viết không tồn tại' });
+    const comment = await CommentModel.create({
+      postId: post._id,
+      parentId: parsed.data.parentId || null,
+      authorName: finalName,
+      authorPhone: finalPhone,
+      content: parsed.data.content.trim(),
+    });
+
+    res.cookie(
+      COOKIE_NAME,
+      JSON.stringify({ authorName: finalName, authorPhone: finalPhone }),
+      {
+        maxAge: ONE_DAY_MS,
+        httpOnly: false,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+      }
+    );
+
+    res.status(201).json({ success: true, data: serializeComment(comment) });
+  } catch (error) {
+    res.status(500).json({ success: false, message: (error as Error).message });
+  }
+};
+
+export const votePost = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parsed = voteSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ success: false, message: 'Invalid vote delta' });
       return;
     }
 
-    const newComment = await CommentModel.create({
-      postId,
-      authorName: finalName,
-      authorPhone: finalPhone,
-      content: content.trim(),
-    });
+    const post = await PostModel.findByIdAndUpdate(
+      req.params.postId,
+      { $inc: { upvotes: parsed.data.upDelta, downvotes: parsed.data.downDelta } },
+      { new: true }
+    ).lean();
 
-    // Lưu hoặc làm mới cookie trong đúng 1 ngày (24h)
-    const updatedCookie: CommenterCookie = {
-      authorName: finalName,
-      authorPhone: finalPhone,
-    };
+    if (!post) {
+      res.status(404).json({ success: false, message: 'Post not found' });
+      return;
+    }
 
-    res.cookie(COOKIE_NAME, JSON.stringify(updatedCookie), {
-      maxAge: ONE_DAY_MS,
-      httpOnly: false, // Cho phép FE đọc để tự động điền/ẩn form nhập tên & sđt
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-    });
-
-    res.status(201).json({
+    res.json({
       success: true,
-      message: 'Bình luận thành công',
-      data: newComment,
+      data: {
+        _id: String(post._id),
+        upvotes: Math.max(0, post.upvotes ?? 0),
+        downvotes: Math.max(0, post.downvotes ?? 0),
+      },
     });
   } catch (error) {
-    console.error('Add Comment Error:', error);
-    res.status(500).json({ success: false, message: 'Lỗi server khi gửi bình luận' });
+    res.status(500).json({ success: false, message: (error as Error).message });
+  }
+};
+
+export const voteComment = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parsed = voteSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ success: false, message: 'Invalid vote delta' });
+      return;
+    }
+
+    const comment = await CommentModel.findByIdAndUpdate(
+      req.params.commentId,
+      { $inc: { upvotes: parsed.data.upDelta, downvotes: parsed.data.downDelta } },
+      { new: true }
+    ).lean();
+
+    if (!comment) {
+      res.status(404).json({ success: false, message: 'Comment not found' });
+      return;
+    }
+
+    res.json({
+      success: true,
+      data: {
+        _id: String(comment._id),
+        upvotes: Math.max(0, comment.upvotes ?? 0),
+        downvotes: Math.max(0, comment.downvotes ?? 0),
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: (error as Error).message });
   }
 };
