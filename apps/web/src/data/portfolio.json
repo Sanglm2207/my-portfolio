@@ -1,0 +1,74 @@
+{
+  "profile": {
+    "name": "Kai Dev",
+    "role": "Fullstack Software Engineer",
+    "tagline": "Xây dựng kiến trúc Backend hiệu năng cao và giao diện Web tối giản, hiện đại.",
+    "bio": "Lập trình viên Fullstack tập trung vào hệ sinh thái TypeScript, Node.js, Java Spring Boot và React. Yêu thích Clean Code, kiến trúc hệ thống phân tán và tối ưu trải nghiệm người dùng.",
+    "location": "Hà Nội, Việt Nam",
+    "email": "contact@kaidev99.com",
+    "availability": "Sẵn sàng cho các dự án Freelance & Remote",
+    "socials": [
+      { "name": "GitHub", "url": "https://github.com" },
+      { "name": "LinkedIn", "url": "https://linkedin.com" }
+    ]
+  },
+  "skills": [
+    {
+      "category": "Backend & Database",
+      "items": ["Node.js", "TypeScript", "Java 21/25", "Spring Boot", "PostgreSQL", "MongoDB", "Redis", "Kafka"]
+    },
+    {
+      "category": "Frontend & Mobile",
+      "items": ["React 19", "Next.js", "Redux Toolkit", "Tailwind CSS", "React Native"]
+    },
+    {
+      "category": "DevOps & Tools",
+      "items": ["Docker", "Kubernetes", "AWS (S3, EC2)", "GitHub Actions", "Turborepo"]
+    }
+  ],
+  "experiences": [
+    {
+      "id": "exp-1",
+      "role": "Freelance Fullstack Developer",
+      "company": "Self-Employed",
+      "period": "2024 - Hiện tại",
+      "description": "Thiết kế kiến trúc hệ thống, phát triển ứng dụng web và mobile trọn gói cho khách hàng trong và ngoài nước."
+    },
+    {
+      "id": "exp-2",
+      "role": "Software Developer",
+      "company": "FUNiX Online Education",
+      "period": "2022 - 2024",
+      "description": "Phát triển các module hệ thống LMS, tối ưu hóa truy vấn database và API hiệu năng cao."
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-1",
+      "title": "Modern Portfolio & Blog Monorepo",
+      "description": "Hệ thống Portfolio cá nhân tích hợp Blog có trình soạn thảo Rich Text và bình luận xác thực qua Cookie.",
+      "techStack": ["Turborepo", "React 19", "Node.js", "MongoDB", "Tailwind CSS", "Docker"],
+      "githubUrl": "https://github.com",
+      "liveUrl": "https://kaidev99.com",
+      "featured": true
+    },
+    {
+      "id": "proj-2",
+      "title": "Moji Real-time Chat",
+      "description": "Ứng dụng nhắn tin thời gian thực hỗ trợ phòng chat nhóm, trạng thái trực tuyến và chia sẻ tệp tin.",
+      "techStack": ["Node.js", "WebSocket", "React", "TypeScript", "Redis"],
+      "githubUrl": "https://github.com",
+      "liveUrl": "",
+      "featured": true
+    },
+    {
+      "id": "proj-3",
+      "title": "Hệ thống Quản lý Nhà trọ (Rentix)",
+      "description": "Nền tảng quản lý phòng trọ đa chi nhánh, tự động tính toán tiền điện nước và xuất hóa đơn hàng tháng.",
+      "techStack": ["TypeScript", "NestJS", "PostgreSQL", "Next.js"],
+      "githubUrl": "https://github.com",
+      "liveUrl": "",
+      "featured": false
+    }
+  ]
+}
