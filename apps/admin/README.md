@@ -1,6 +1,6 @@
 # Admin app
 
-Standalone Vite app for `https://admin.kaidev99.netlify.app/`.
+Standalone Vite app for `https://admin-kaidev99.netlify.app/`.
 
 ## Local setup
 
@@ -23,7 +23,7 @@ For Netlify, create a separate site for the admin app and set its configuration 
 
 For the deployed backend, configure these Render environment values before login can work:
 
-- `ADMIN_URL=https://admin.kaidev99.netlify.app`
+- `ADMIN_URL=https://admin-kaidev99.netlify.app`
 - `ADMIN_USERNAME=kai-admin`
 - `ADMIN_PASSWORD_SALT` and `ADMIN_PASSWORD_HASH` copied from the local backend environment (they correspond to the password issued for the admin account)
 - `JWT_ACCESS_SECRET` as a long random secret
