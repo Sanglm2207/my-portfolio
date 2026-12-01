@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: kai-portfolio-backend
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeploy: false # Tắt auto-deploy của Render để GitHub Actions điều khiển sau khi CI pass
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter ./packages/shared build && pnpm --filter ./apps/backend build
+    startCommand: node apps/backend/dist/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: COOKIE_SECRET
+        generateValue: true
