@@ -1,8 +1,9 @@
 import nodemailer from 'nodemailer';
+import type { SendMailOptions, Transporter } from 'nodemailer';
 import { IContactRequest } from '@portfolio/shared';
 
 class MailService {
-  private transporter: nodemailer.Transporter;
+  private transporter: Transporter;
 
   constructor() {
     this.transporter = nodemailer.createTransport({
@@ -22,7 +23,7 @@ class MailService {
       throw new Error('ADMIN_EMAIL is not configured');
     }
 
-    const mailOptions: nodemailer.SendMailOptions = {
+    const mailOptions: SendMailOptions = {
       from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
       to: adminEmail,
       replyTo: payload.email,
