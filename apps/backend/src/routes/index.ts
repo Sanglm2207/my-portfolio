@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   getAllPosts,
   getPostBySlug,
+  getPostRecommendations,
   createPost,
   addComment,
   votePost,
@@ -15,6 +16,7 @@ const router = Router();
 
 // Blog Routes
 router.get('/posts', getAllPosts);
+router.get('/posts/:slug/recommendations', getPostRecommendations);
 router.get('/posts/:slug', getPostBySlug);
 router.post('/posts', createPost);
 router.post('/posts/:postId/comments', addComment);

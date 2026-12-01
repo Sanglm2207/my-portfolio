@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { AxiosError } from 'axios';
 import {
   IApiResponse,
+  IBlogRecommendations,
   IBlogPost,
   IComment,
   ICommentPayload,
@@ -13,6 +14,8 @@ interface BlogState {
   posts: IBlogPost[];
   currentPost: IBlogPost | null;
   comments: IComment[];
+  recommendations: IBlogRecommendations;
+  recommendationsLoading: boolean;
   loading: boolean;
   submitting: boolean;
   error: string | null;
@@ -33,6 +36,8 @@ const initialState: BlogState = {
   posts: [],
   currentPost: null,
   comments: [],
+  recommendations: { related: [], popular: [] },
+  recommendationsLoading: false,
   loading: false,
   submitting: false,
   error: null,
@@ -63,6 +68,22 @@ export const fetchPostDetail = createAsyncThunk<
   try {
     const res = await axiosClient.get<IApiResponse<{ post: IBlogPost; comments: IComment[] }>>(
       `/posts/${slug}`
+    );
+    if (!res.data.data) throw new Error('No data');
+    return res.data.data;
+  } catch (err) {
+    return rejectWithValue(extractErrorMessage(err));
+  }
+});
+
+export const fetchPostRecommendations = createAsyncThunk<
+  IBlogRecommendations,
+  string,
+  { rejectValue: string }
+>('blog/fetchPostRecommendations', async (slug, { rejectWithValue }) => {
+  try {
+    const res = await axiosClient.get<IApiResponse<IBlogRecommendations>>(
+      `/posts/${slug}/recommendations`,
     );
     if (!res.data.data) throw new Error('No data');
     return res.data.data;
@@ -168,6 +189,18 @@ const blogSlice = createSlice({
       .addCase(fetchPostDetail.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload ?? null;
+      })
+      .addCase(fetchPostRecommendations.pending, (state) => {
+        state.recommendationsLoading = true;
+        state.recommendations = { related: [], popular: [] };
+      })
+      .addCase(fetchPostRecommendations.fulfilled, (state, action) => {
+        state.recommendationsLoading = false;
+        state.recommendations = action.payload;
+      })
+      .addCase(fetchPostRecommendations.rejected, (state) => {
+        state.recommendationsLoading = false;
+        state.recommendations = { related: [], popular: [] };
       })
       // Create post
       .addCase(createNewPost.pending, (state) => {

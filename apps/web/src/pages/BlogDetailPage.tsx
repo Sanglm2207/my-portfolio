@@ -10,19 +10,22 @@ import {
   Clock,
   CornerDownRight,
   Eye,
+  Flame,
   Link2,
   MessageSquare,
   Phone,
   Reply,
   Share2,
+  Sparkles,
   User,
   UserCheck,
   X,
 } from "lucide-react";
-import { CommentDTO, VoteDirection } from "@portfolio/shared";
+import { CommentDTO, IBlogRecommendationPost, VoteDirection } from "@portfolio/shared";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   fetchPostDetail,
+  fetchPostRecommendations,
   submitComment,
   voteOnComment,
   voteOnPost,
@@ -38,6 +41,31 @@ import { SEOHead } from "../components/common/SEOHead";
 const VOTE_STORAGE_KEY = "kai_blog_votes_v1";
 
 type VoteMap = Record<string, VoteDirection>;
+
+const RecommendationLink: React.FC<{ post: IBlogRecommendationPost; rank?: number }> = ({ post, rank }) => (
+  <Link
+    to={`/blog/${post.slug}`}
+    className="group block rounded-xl border border-[#EAE5DC] bg-white/80 p-3 transition-colors hover:border-[#C2B7A7] hover:bg-white"
+  >
+    <div className="flex items-start gap-2">
+      {rank !== undefined && (
+        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F5F1E8] text-[10px] font-bold tabular-nums text-[#6E685F]">
+          {rank}
+        </span>
+      )}
+      <div className="min-w-0 space-y-1.5">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-[#26231F] group-hover:underline underline-offset-2 decoration-[#B8AD9E]">
+          {post.title}
+        </h3>
+        <p className="line-clamp-2 text-xs leading-relaxed text-[#7A746B]">{post.summary}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#8A847A]">
+          <span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" />{(post.views ?? 0).toLocaleString("en-US")}</span>
+          <span className="inline-flex items-center gap-1"><ArrowBigUp className="h-3 w-3" />{post.upvotes ?? 0}</span>
+        </div>
+      </div>
+    </div>
+  </Link>
+);
 
 const loadStoredVotes = (): VoteMap => {
   try {
@@ -87,7 +115,7 @@ const computeVoteDelta = (
 export const BlogDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const dispatch = useAppDispatch();
-  const { currentPost, comments, loading, submitting, error } = useAppSelector(
+  const { currentPost, comments, loading, submitting, error, recommendations, recommendationsLoading } = useAppSelector(
     (state) => state.blog,
   );
 
@@ -145,6 +173,7 @@ export const BlogDetailPage: React.FC = () => {
   useEffect(() => {
     if (slug) {
       dispatch(fetchPostDetail(slug));
+      dispatch(fetchPostRecommendations(slug));
     }
     const existing = getCommenterFromCookie();
     if (existing) {
@@ -445,7 +474,7 @@ export const BlogDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-12 items-start">
+    <div className="grid min-w-0 grid-cols-1 items-start gap-8 xl:grid-cols-[220px_minmax(0,1fr)_280px] 2xl:gap-10">
       <SEOHead
         title={currentPost.title}
         description={currentPost.summary}
@@ -457,7 +486,7 @@ export const BlogDetailPage: React.FC = () => {
       />
 
       {/* Left Column: Sticky Table of Contents */}
-      <aside className="lg:sticky lg:top-24 space-y-8">
+      <aside className="space-y-8 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto">
         <Link
           to="/blog"
           className="inline-flex items-center gap-2 text-sm font-medium text-[#6E685F] hover:text-[#26231F] transition-colors"
@@ -506,7 +535,7 @@ export const BlogDetailPage: React.FC = () => {
       </aside>
 
       {/* Right Column: Article Content, Reactions, Share & Comments */}
-      <div className="max-w-3xl space-y-10">
+      <div className="min-w-0 max-w-none space-y-10">
         <article className="space-y-6">
           <header className="space-y-3 border-b border-[#EAE5DC] pb-6">
             <div className="flex flex-wrap items-center gap-3 text-xs text-[#7A746B]">
@@ -782,6 +811,38 @@ export const BlogDetailPage: React.FC = () => {
           </div>
         </section>
       </div>
+
+      <aside className="space-y-8 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto">
+        {recommendationsLoading ? (
+          <p className="text-sm text-[#8A847A]">Loading recommendations...</p>
+        ) : (
+          <>
+            {recommendations.related.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-[#26231F]">
+                  <Sparkles className="h-4 w-4 text-[#8A7B63]" /> Related articles
+                </h2>
+                <div className="space-y-2.5">
+                  {recommendations.related.map((post) => <RecommendationLink key={post._id} post={post} />)}
+                </div>
+              </section>
+            )}
+
+            {recommendations.popular.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-[#26231F]">
+                  <Flame className="h-4 w-4 text-[#8A7B63]" /> Popular articles
+                </h2>
+                <div className="space-y-2.5">
+                  {recommendations.popular.map((post, index) => (
+                    <RecommendationLink key={post._id} post={post} rank={index + 1} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </aside>
 
       <BackToTopButton />
     </div>

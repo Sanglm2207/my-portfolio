@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import { IApiResponse, ICreatePostRequest } from '@portfolio/shared';
+import { IApiResponse, IBlogRecommendationPost, IBlogRecommendations, ICreatePostRequest } from '@portfolio/shared';
 import { PostModel } from '../models/Post.model';
 import { CommentModel } from '../models/Comment.model';
 import { calculateReadingTime, sanitizeTiptapContent } from '../utils/html.util';
@@ -125,6 +125,64 @@ export const getPostBySlug = async (req: Request, res: Response): Promise<void> 
         comments: rawComments.map(serializeComment),
       },
     });
+  } catch (error) {
+    res.status(500).json({ success: false, message: (error as Error).message });
+  }
+};
+
+const normalizeTitleTokens = (value: string): Set<string> => {
+  const stopWords = new Set(['the', 'and', 'for', 'with', 'from', 'cua', 'cac', 'nhung', 'mot', 'la', 'va', 'cho', 'trong', 'de', 'khi']);
+  return new Set(
+    value
+      .toLowerCase()
+      .replace(/đ/g, 'd')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .split(/[^a-z0-9]+/)
+      .filter((token) => token.length > 2 && !stopWords.has(token)),
+  );
+};
+
+const getRelatedScore = (source: IBlogRecommendationPost, candidate: IBlogRecommendationPost): number => {
+  const sourceTags = new Set((source.tags ?? []).map((tag) => tag.trim().toLowerCase()).filter(Boolean));
+  const candidateTags = new Set((candidate.tags ?? []).map((tag) => tag.trim().toLowerCase()).filter(Boolean));
+  const sharedTags = [...sourceTags].filter((tag) => candidateTags.has(tag)).length;
+
+  const sourceTokens = normalizeTitleTokens(source.title);
+  const candidateTokens = normalizeTitleTokens(candidate.title);
+  const sharedTokens = [...sourceTokens].filter((token) => candidateTokens.has(token)).length;
+  const tokenSimilarity = sourceTokens.size && candidateTokens.size
+    ? sharedTokens / (sourceTokens.size + candidateTokens.size - sharedTokens)
+    : 0;
+
+  return sharedTags * 5 + tokenSimilarity * 4;
+};
+
+const getPopularityScore = (post: IBlogRecommendationPost): number =>
+  Math.max(0, post.views ?? 0) + Math.max(0, post.upvotes ?? 0) * 10;
+
+export const getPostRecommendations = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const source = await PostModel.findOne({ slug: req.params.slug }).select('-content').lean();
+    if (!source) {
+      res.status(404).json({ success: false, message: 'Post not found' });
+      return;
+    }
+
+    const candidates = await PostModel.find({ _id: { $ne: source._id } }).select('-content').lean() as unknown as IBlogRecommendationPost[];
+    const sourcePost = source as unknown as IBlogRecommendationPost;
+    const related = candidates
+      .map((post) => ({ post, score: getRelatedScore(sourcePost, post) }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score || getPopularityScore(b.post) - getPopularityScore(a.post))
+      .slice(0, 4)
+      .map(({ post }) => post);
+    const popular = [...candidates]
+      .sort((a, b) => getPopularityScore(b) - getPopularityScore(a) || (b.views ?? 0) - (a.views ?? 0))
+      .slice(0, 5);
+
+    const data: IBlogRecommendations = { related, popular };
+    res.json({ success: true, message: 'Fetched post recommendations successfully', data });
   } catch (error) {
     res.status(500).json({ success: false, message: (error as Error).message });
   }

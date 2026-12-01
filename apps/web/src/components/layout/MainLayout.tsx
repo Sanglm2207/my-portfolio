@@ -91,7 +91,7 @@ export const MainLayout: React.FC = () => {
       </header>
 
       {/* ================= MAIN CONTENT ================= */}
-      <main className={`flex-1 min-w-0 ${containerWidth} w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-16`}>
+      <main className={`flex-1 min-w-0 ${isBlogDetail ? 'max-w-[1680px]' : containerWidth} w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-16`}>
         <Outlet />
       </main>
 

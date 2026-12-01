@@ -49,6 +49,16 @@ export interface IBlogPost {
   updatedAt: string;
 }
 
+export type IBlogRecommendationPost = Pick<
+  IBlogPost,
+  '_id' | 'title' | 'slug' | 'author' | 'summary' | 'tags' | 'readingTime' | 'views' | 'upvotes' | 'downvotes' | 'createdAt'
+>;
+
+export interface IBlogRecommendations {
+  related: IBlogRecommendationPost[];
+  popular: IBlogRecommendationPost[];
+}
+
 export interface IApiResponse<T = null> {
   success: boolean;
   message: string;
