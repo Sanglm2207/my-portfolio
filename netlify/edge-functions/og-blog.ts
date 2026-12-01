@@ -13,14 +13,16 @@ const BOT_AGENTS = [
 function extractFirstImageFromContent(content?: string): string | null {
   if (!content) return null;
 
+  // Bắt thẻ <img ... src="..."> hoặc <img ... src='...'>
   const htmlImgMatch = content.match(/<img[^>]+src=["']([^"']+)["']/i);
   if (htmlImgMatch?.[1]) {
-    return htmlImgMatch[1];
+    return htmlImgMatch[1].replace(/&amp;/g, '&');
   }
 
+  // Phòng trường hợp content có ảnh dạng Markdown ![alt](url)
   const mdImgMatch = content.match(/!\[[^\]]*\]\(([^)\s]+)/);
   if (mdImgMatch?.[1]) {
-    return mdImgMatch[1];
+    return mdImgMatch[1].replace(/&amp;/g, '&');
   }
 
   return null;
@@ -48,12 +50,13 @@ export default async (
     if (!apiRes.ok) return context.next();
 
     const json = await apiRes.json();
-    const post = json.data || json;
+    const post = json.data?.post || json.data || json;
     if (!post?.title) return context.next();
 
     const title = post.title.replace(/"/g, '&quot;');
     const description = (post.summary || '').replace(/"/g, '&quot;');
 
+    // Ưu tiên: coverImage -> ảnh đầu tiên trong content -> ảnh fallback
     const contentImage = extractFirstImageFromContent(post.content);
     let image =
       post.coverImage ||
