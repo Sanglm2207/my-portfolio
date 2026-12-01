@@ -19,7 +19,7 @@ router.post('/posts', createPost);
 router.post('/posts/:postId/comments', addComment);
 router.post('/posts/:postId/vote', votePost);
 router.post('/posts/comments/:commentId/vote', voteComment);
-router.delete('/slug/:slug', deletePostBySlug);
+router.delete('/posts/slug/:slug', deletePostBySlug);
 
 router.post('/contact', handleContactSubmit);
 
