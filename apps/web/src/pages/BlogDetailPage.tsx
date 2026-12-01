@@ -475,6 +475,9 @@ export const BlogDetailPage: React.FC = () => {
                 const isH2 = item.level === 2;
                 if (isH2) h2Counter += 1;
                 const isActive = activeHeadingId === item.id;
+                const displayText = isH2
+                  ? item.text.replace(/^\s*\d+[.)]\s*/, "")
+                  : item.text;
 
                 return (
                   <li key={item.id} className={isH2 ? "" : "pl-6"}>
@@ -492,7 +495,7 @@ export const BlogDetailPage: React.FC = () => {
                           {h2Counter}.
                         </span>
                       )}
-                      <span>{item.text}</span>
+                      <span>{displayText}</span>
                     </a>
                   </li>
                 );
