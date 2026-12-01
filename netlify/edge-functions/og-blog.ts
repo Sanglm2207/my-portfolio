@@ -43,7 +43,7 @@ export default async (
 
   try {
     const apiRes = await fetch(
-      `https://my-portfolio-4beb.onrender.com/api/posts/${slug}`
+      `https://my-portfolio-4beb.onrender.com/api/posts/slug/${slug}`
     );
     if (!apiRes.ok) return context.next();
 
