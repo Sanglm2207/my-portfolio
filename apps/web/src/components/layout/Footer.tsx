@@ -43,7 +43,7 @@ export const Footer: React.FC<FooterProps> = ({ containerWidth = 'max-w-5xl' }) 
 
   return (
     <footer className="mt-16 border-t border-[#E6E0D6] bg-[#F5F1E8]/60">
-      <div className={`${containerWidth} mx-auto px-6 py-12 sm:py-14 space-y-10`}>
+      <div className={`${containerWidth} mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10`}>
         {/* Top Grid: 3 Columns */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           {/* Column 1 (5 cols): Brand, Bio & Live Status */}

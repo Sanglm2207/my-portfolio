@@ -6,8 +6,24 @@
     background-color: #FAF8F5;
     color: #26231F;
     font-family: 'Plus Jakarta Sans', sans-serif;
+    min-width: 320px;
+    overflow-x: clip;
     @apply antialiased selection:bg-[#26231F] selection:text-[#FAF8F5];
   }
+
+  img, video, iframe {
+    max-width: 100%;
+  }
+
+  pre, code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .font-handwriting {
