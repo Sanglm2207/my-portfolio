@@ -22,7 +22,7 @@ router.post('/posts/:postId/vote', votePost);
 router.post('/posts/comments/:commentId/vote', voteComment);
 router.delete('/posts/slug/:slug', deletePostBySlug);
 
-router.get('/og/:slug', getPostOgMeta);
+router.get('/posts/og/:slug', getPostOgMeta);
 
 router.post('/contact', handleContactSubmit);
 
