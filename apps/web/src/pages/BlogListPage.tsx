@@ -51,7 +51,7 @@ export const BlogListPage: React.FC = () => {
         post.tags?.some((t) => t.toLowerCase().includes(q));
 
       return matchesTag && matchesSearch;
-    });
+    }).sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
   }, [posts, selectedTag, searchQuery]);
 
   return (
