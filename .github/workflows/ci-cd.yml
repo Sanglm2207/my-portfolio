@@ -28,16 +28,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build @portfolio/shared
-        run: pnpm --filter ./packages/shared build
-
-      - name: Build Backend
-        run: pnpm --filter ./apps/backend build
-
-      - name: Build Web
-        run: pnpm --filter ./apps/web build
-        env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+      - name: Build all workspace apps and packages
+        run: pnpm build
 
   # ==================== 2. CD: DEPLOY WEB TO NETLIFY ====================
   deploy-frontend:
@@ -65,6 +57,7 @@ jobs:
       - name: Build Shared & Web
         run: |
           pnpm --filter ./packages/shared build
+          pnpm --filter @portfolio/editor build
           pnpm --filter ./apps/web build
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
@@ -82,7 +75,51 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
 
-  # ==================== 3. CD: DEPLOY BACKEND TO RENDER ====================
+  # ==================== 3. CD: DEPLOY ADMIN TO A SEPARATE NETLIFY SITE ====================
+  deploy-admin:
+    name: Deploy Admin to Netlify
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Shared, Editor & Admin
+        run: |
+          pnpm --filter ./packages/shared build
+          pnpm --filter @portfolio/editor build
+          pnpm --filter ./apps/admin build
+        env:
+          VITE_API_URL: /api
+
+      - name: Deploy Admin to Netlify
+        uses: nwtgck/actions-netlify@v3.0
+        with:
+          publish-dir: './apps/admin/dist'
+          production-branch: main
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: 'Deploy admin commit ${{ github.sha }}'
+          enable-pull-request-comment: false
+          enable-commit-comment: true
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_ADMIN_SITE_ID }}
+
+  # ==================== 4. CD: DEPLOY BACKEND TO RENDER ====================
   deploy-backend:
     name: Deploy Backend to Render
     needs: ci

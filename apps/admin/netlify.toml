@@ -1,0 +1,17 @@
+[build]
+  command = "pnpm --filter admin build"
+  publish = "apps/admin/dist"
+
+[build.environment]
+  VITE_API_URL = "/api"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://my-portfolio-4beb.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

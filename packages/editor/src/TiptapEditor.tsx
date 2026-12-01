@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
@@ -83,6 +83,10 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({ content, onChange })
       onChange(ed.getHTML());
     },
   });
+
+  useEffect(() => {
+    if (editor && editor.getHTML() !== content) editor.commands.setContent(content, { emitUpdate: false });
+  }, [content, editor]);
 
   if (!editor) return null;
 

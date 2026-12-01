@@ -11,9 +11,19 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: MONGODB_URI
+      - key: MONGO_URI
         sync: false
       - key: CLIENT_URL
         sync: false
+      - key: ADMIN_URL
+        value: https://admin.kaidev99.netlify.app
       - key: COOKIE_SECRET
         generateValue: true
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: kai-admin
+      - key: ADMIN_PASSWORD_SALT
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false

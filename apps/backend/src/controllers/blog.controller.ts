@@ -48,7 +48,7 @@ const serializeComment = (c: {
 
 export const getAllPosts = async (_req: Request, res: Response<IApiResponse<unknown>>): Promise<void> => {
   try {
-    const posts = await PostModel.find().select('-content').sort({ createdAt: -1 }).lean();
+    const posts = await PostModel.find({ $or: [{ status: 'published' }, { status: { $exists: false } }] }).select('-content').sort({ createdAt: -1 }).lean();
     res.status(200).json({
       success: true,
       message: 'Fetched posts successfully',
@@ -104,7 +104,7 @@ export const createPost = async (
 export const getPostBySlug = async (req: Request, res: Response): Promise<void> => {
   try {
     const post = await PostModel.findOneAndUpdate(
-      { slug: req.params.slug },
+      { slug: req.params.slug, $or: [{ status: 'published' }, { status: { $exists: false } }] },
       { $inc: { views: 1 } },
       { new: true }
     ).lean();
@@ -163,13 +163,13 @@ const getPopularityScore = (post: IBlogRecommendationPost): number =>
 
 export const getPostRecommendations = async (req: Request, res: Response): Promise<void> => {
   try {
-    const source = await PostModel.findOne({ slug: req.params.slug }).select('-content').lean();
+    const source = await PostModel.findOne({ slug: req.params.slug, $or: [{ status: 'published' }, { status: { $exists: false } }] }).select('-content').lean();
     if (!source) {
       res.status(404).json({ success: false, message: 'Post not found' });
       return;
     }
 
-    const candidates = await PostModel.find({ _id: { $ne: source._id } }).select('-content').lean() as unknown as IBlogRecommendationPost[];
+    const candidates = await PostModel.find({ _id: { $ne: source._id }, $or: [{ status: 'published' }, { status: { $exists: false } }] }).select('-content').lean() as unknown as IBlogRecommendationPost[];
     const sourcePost = source as unknown as IBlogRecommendationPost;
     const related = candidates
       .map((post) => ({ post, score: getRelatedScore(sourcePost, post) }))
@@ -340,13 +340,67 @@ export const deletePostBySlug = async (req: Request, res: Response): Promise<voi
   }
 };
 
+export const adminListPosts = async (_req: Request, res: Response): Promise<void> => {
+  await PostModel.updateMany({ status: { $exists: false } }, { $set: { status: 'published' } });
+  const posts = await PostModel.find().sort({ updatedAt: -1 }).lean();
+  res.json({ success: true, data: posts });
+};
+
+export const adminListCommenters = async (_req: Request, res: Response): Promise<void> => {
+  const commenters = await CommentModel.aggregate([
+    { $sort: { createdAt: 1 } },
+    {
+      $group: {
+        _id: '$authorPhone',
+        authorName: { $last: '$authorName' },
+        authorPhone: { $last: '$authorPhone' },
+        commentCount: { $sum: 1 },
+        firstCommentAt: { $first: '$createdAt' },
+        lastCommentAt: { $last: '$createdAt' },
+      },
+    },
+    { $sort: { lastCommentAt: -1 } },
+  ]);
+  res.json({ success: true, data: commenters });
+};
+
+export const adminGetPost = async (req: Request, res: Response): Promise<void> => {
+  const post = await PostModel.findById(req.params.id).lean();
+  if (!post) { res.status(404).json({ success: false, message: 'Post not found' }); return; }
+  res.json({ success: true, data: post });
+};
+
+export const adminUpdatePost = async (req: Request, res: Response): Promise<void> => {
+  const { title, slug, summary, content, author, tags } = req.body;
+  if (!title?.trim() || !slug?.trim() || !summary?.trim() || !content?.trim()) {
+    res.status(400).json({ success: false, message: 'Please provide title, slug, summary, and content.' }); return;
+  }
+  try {
+    const post = await PostModel.findByIdAndUpdate(req.params.id, {
+      title: title.trim(), slug: slug.trim().toLowerCase(), summary: summary.trim(),
+      content: sanitizeTiptapContent(content), author: author?.trim() || 'Kai Dev', tags: tags ?? [],
+      readingTime: calculateReadingTime(sanitizeTiptapContent(content)),
+    }, { new: true, runValidators: true });
+    if (!post) { res.status(404).json({ success: false, message: 'Post not found' }); return; }
+    res.json({ success: true, data: post });
+  } catch { res.status(400).json({ success: false, message: 'Unable to update post (duplicate slug or invalid data)' }); }
+};
+
+export const adminSetPostStatus = async (req: Request, res: Response): Promise<void> => {
+  const { status } = req.body;
+  if (!['published', 'hidden', 'deleted'].includes(status)) { res.status(400).json({ success: false, message: 'Invalid status' }); return; }
+  const post = await PostModel.findByIdAndUpdate(req.params.id, { status }, { new: true });
+  if (!post) { res.status(404).json({ success: false, message: 'Post not found' }); return; }
+  res.json({ success: true, data: post });
+};
+
 // apps/backend/src/controllers/post.controller.ts
 export const getPostOgMeta = async (req: Request, res: Response): Promise<void> => {
   const { slug } = req.params;
   const fallbackImage = 'https://kaidev99.netlify.app/images/hero-illustration.png';
 
   try {
-    const post = await PostModel.findOne({ slug });
+    const post = await PostModel.findOne({ slug, $or: [{ status: 'published' }, { status: { $exists: false } }] });
 
     if (!post) {
       res.redirect(302, `https://kaidev99.netlify.app/blog/${slug}`);

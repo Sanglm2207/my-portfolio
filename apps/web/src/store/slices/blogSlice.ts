@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { AxiosError } from 'axios';
+import { axiosClient } from '../../api/axiosClient';
 import {
   IApiResponse,
   IBlogRecommendations,
@@ -8,9 +9,8 @@ import {
   ICommentPayload,
   ICreatePostRequest,
 } from '@portfolio/shared';
-import { axiosClient } from '../../api/axiosClient';
 
-interface BlogState {
+export interface BlogState {
   posts: IBlogPost[];
   currentPost: IBlogPost | null;
   comments: IComment[];

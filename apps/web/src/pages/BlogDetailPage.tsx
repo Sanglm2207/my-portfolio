@@ -15,7 +15,6 @@ import {
   MessageSquare,
   Phone,
   Reply,
-  Share2,
   Sparkles,
   User,
   UserCheck,
@@ -120,7 +119,7 @@ export const BlogDetailPage: React.FC = () => {
   );
 
   const [savedCommenter, setSavedCommenter] =
-    useState<CommenterCookieData | null>(null);
+    useState<CommenterCookieData | null>(() => getCommenterFromCookie());
   // Reply state
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
 
@@ -175,17 +174,14 @@ export const BlogDetailPage: React.FC = () => {
       dispatch(fetchPostDetail(slug));
       dispatch(fetchPostRecommendations(slug));
     }
-    const existing = getCommenterFromCookie();
-    if (existing) {
-      setSavedCommenter(existing);
-    }
   }, [dispatch, slug]);
 
+  const postContent = currentPost?.content ?? "";
   const { htmlWithIds, toc } = useMemo(() => {
-    if (!currentPost?.content) return { htmlWithIds: "", toc: [] };
-    const clean = DOMPurify.sanitize(currentPost.content);
+    if (!postContent) return { htmlWithIds: "", toc: [] };
+    const clean = DOMPurify.sanitize(postContent);
     return extractTocAndInjectIds(clean);
-  }, [currentPost?.content]);
+  }, [postContent]);
 
   // Group comments into top-level comments and nested replies
   const { rootComments, repliesByParent } = useMemo(() => {
@@ -298,8 +294,6 @@ export const BlogDetailPage: React.FC = () => {
   const encodedUrl = encodeURIComponent(postUrl);
   const encodedTitle = encodeURIComponent(currentPost.title);
   const postVoteState = userVotes[`post:${currentPost._id}`];
-
-  let h2Counter = 0;
 
   const renderCommentCard = (cmt: CommentDTO, isReply = false) => {
     const voteState = userVotes[`comment:${cmt._id}`];
@@ -500,9 +494,9 @@ export const BlogDetailPage: React.FC = () => {
               On this page
             </h2>
             <ol className="space-y-3 text-sm">
-              {toc.map((item) => {
+              {toc.map((item, index) => {
                 const isH2 = item.level === 2;
-                if (isH2) h2Counter += 1;
+                const h2Counter = isH2 ? toc.slice(0, index + 1).filter((entry) => entry.level === 2).length : 0;
                 const isActive = activeHeadingId === item.id;
                 const displayText = isH2
                   ? item.text.replace(/^\s*\d+[.)]\s*/, "")

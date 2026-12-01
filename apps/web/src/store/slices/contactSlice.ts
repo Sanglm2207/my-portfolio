@@ -3,7 +3,7 @@ import { AxiosError } from 'axios';
 import { IApiResponse, IContactRequest } from '@portfolio/shared';
 import { axiosClient } from '../../api/axiosClient';
 
-interface ContactState {
+export interface ContactState {
   loading: boolean;
   successMessage: string | null;
   error: string | null;

@@ -11,6 +11,7 @@ export interface IPostDocument extends Document {
   readingTime: number;
   upvotes: number;
   downvotes: number;
+  status: 'published' | 'hidden' | 'deleted';
   createdAt: Date;
   updatedAt: Date;
 }
@@ -27,6 +28,7 @@ const PostSchema = new Schema<IPostDocument>(
     readingTime: { type: Number, default: 1 },
     upvotes: { type: Number, default: 0 },
     downvotes: { type: Number, default: 0 },
+    status: { type: String, enum: ['published', 'hidden', 'deleted'], default: 'published', index: true },
   },
   { timestamps: true }
 );

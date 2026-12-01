@@ -17,8 +17,10 @@ interface ProjectItem {
   featured?: boolean;
 }
 
+const EMPTY_PROJECTS: ProjectItem[] = [];
+
 export const ProjectsPage: React.FC = () => {
-  const projects: ProjectItem[] = Array.isArray(portfolioData.projects) ? portfolioData.projects : [];
+  const projects: ProjectItem[] = Array.isArray(portfolioData.projects) ? portfolioData.projects : EMPTY_PROJECTS;
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   // Lấy danh sách các category duy nhất

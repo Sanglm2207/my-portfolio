@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/axiosclient.ts","./src/components/layout/adminlayout.tsx","./src/pages/blogformpage.tsx","./src/pages/bloglistpage.tsx","./src/pages/loginpage.tsx","./src/store/hooks.ts","./src/store/index.ts","./src/store/slices/authslice.ts","./src/store/slices/blogslice.ts"],"version":"6.0.3"}

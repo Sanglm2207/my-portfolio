@@ -7,12 +7,21 @@ import apiRoutes from './routes';
 import { getDynamicSitemap } from './controllers/seo.controller';
 
 const app: Application = express();
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT || 5000);
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const allowedOrigins = [
+  process.env.CLIENT_URL || 'http://localhost:5173',
+  process.env.ADMIN_URL || 'http://localhost:5174',
+  ...(process.env.NODE_ENV === 'production' ? [] : [
+    'http://localhost:5173', 'http://localhost:5174',
+    'http://127.0.0.1:5173', 'http://127.0.0.1:5174',
+  ]),
+];
 
 // Middlewares
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: [...new Set(allowedOrigins)],
     credentials: true, // Bắt buộc để nhận/gửi cookie từ Frontend
   })
 );
@@ -33,9 +42,11 @@ app.use('/api', apiRoutes);
 // Start Server
 const startServer = async (): Promise<void> => {
   await connectDB();
-  app.listen(PORT, () => {
+  const onListening = (): void => {
     console.log(`🚀 Backend server running on http://localhost:${PORT}`);
-  });
+  };
+  if (IS_PRODUCTION) app.listen(PORT, '0.0.0.0', onListening);
+  else app.listen(PORT, onListening);
 };
 
 startServer();
