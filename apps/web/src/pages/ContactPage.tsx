@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useFormik } from 'formik';
 import {
   ArrowUpRight,
   Check,
@@ -29,11 +30,12 @@ export const ContactPage: React.FC = () => {
   const { loading, successMessage, error } = useAppSelector((state) => state.contact);
   const { profile } = portfolioData;
 
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
+  const formik = useFormik({
+    initialValues: { name: '', email: '', subject: '', message: '' },
+    onSubmit: async (values, helpers) => {
+      const result = await dispatch(sendContactForm(values));
+      if (sendContactForm.fulfilled.match(result)) helpers.resetForm();
+    },
   });
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -62,15 +64,7 @@ export const ContactPage: React.FC = () => {
   };
 
   const handleTopicSelect = (topic: string): void => {
-    setForm((prev) => ({ ...prev, subject: topic }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
-    e.preventDefault();
-    const result = await dispatch(sendContactForm(form));
-    if (sendContactForm.fulfilled.match(result)) {
-      setForm({ name: '', email: '', subject: '', message: '' });
-    }
+    void formik.setFieldValue('subject', topic);
   };
 
   return (
@@ -207,7 +201,7 @@ export const ContactPage: React.FC = () => {
               </label>
               <div className="flex flex-wrap gap-2">
                 {QUICK_TOPICS.map((topic) => {
-                  const isSelected = form.subject === topic;
+                  const isSelected = formik.values.subject === topic;
                   return (
                     <button
                       key={topic}
@@ -246,7 +240,7 @@ export const ContactPage: React.FC = () => {
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={formik.handleSubmit} className="space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="contact-name" className="block text-xs font-semibold text-[#26231F]">
@@ -256,8 +250,10 @@ export const ContactPage: React.FC = () => {
                     id="contact-name"
                     type="text"
                     required
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    name="name"
+                    value={formik.values.name}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                     placeholder="John Doe"
                     className="w-full px-4 py-2.5 rounded-xl border border-[#DCD5C9] bg-[#FAF8F5]/60 text-sm text-[#26231F] placeholder:text-[#9C958B] focus:bg-white focus:outline-none focus:border-[#2B2824] transition-colors"
                   />
@@ -271,8 +267,10 @@ export const ContactPage: React.FC = () => {
                     id="contact-email"
                     type="email"
                     required
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    name="email"
+                    value={formik.values.email}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                     placeholder="john@company.com"
                     className="w-full px-4 py-2.5 rounded-xl border border-[#DCD5C9] bg-[#FAF8F5]/60 text-sm text-[#26231F] placeholder:text-[#9C958B] focus:bg-white focus:outline-none focus:border-[#2B2824] transition-colors"
                   />
@@ -287,8 +285,10 @@ export const ContactPage: React.FC = () => {
                   id="contact-subject"
                   type="text"
                   required
-                  value={form.subject}
-                  onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                  name="subject"
+                  value={formik.values.subject}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
                   placeholder="Select a topic above or type your subject..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#DCD5C9] bg-[#FAF8F5]/60 text-sm text-[#26231F] placeholder:text-[#9C958B] focus:bg-white focus:outline-none focus:border-[#2B2824] transition-colors"
                 />
@@ -300,15 +300,17 @@ export const ContactPage: React.FC = () => {
                     Message *
                   </label>
                   <span className="text-[11px] text-[#8A847A] tabular-nums">
-                    {form.message.length} chars
+                    {formik.values.message.length} chars
                   </span>
                 </div>
                 <textarea
                   id="contact-message"
                   rows={5}
                   required
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  name="message"
+                  value={formik.values.message}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
                   placeholder="Tell me a bit about your project, goals, timeline, or how we can collaborate..."
                   className="w-full px-4 py-3 rounded-xl border border-[#DCD5C9] bg-[#FAF8F5]/60 text-sm text-[#26231F] placeholder:text-[#9C958B] focus:bg-white focus:outline-none focus:border-[#2B2824] transition-colors resize-y"
                 />

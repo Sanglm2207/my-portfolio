@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useFormik } from "formik";
 import { useParams, Link } from "react-router-dom";
 import DOMPurify from "dompurify";
 import {
@@ -92,18 +93,54 @@ export const BlogDetailPage: React.FC = () => {
 
   const [savedCommenter, setSavedCommenter] =
     useState<CommenterCookieData | null>(null);
-  const [authorName, setAuthorName] = useState("");
-  const [authorPhone, setAuthorPhone] = useState("");
-  const [content, setContent] = useState("");
-
   // Reply state
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
-  const [replyContent, setReplyContent] = useState("");
 
   // Vote & Share state
   const [userVotes, setUserVotes] = useState<VoteMap>(() => loadStoredVotes());
   const [copiedLink, setCopiedLink] = useState(false);
   const [activeHeadingId, setActiveHeadingId] = useState<string>("");
+
+  const commentFormik = useFormik({
+    initialValues: { authorName: "", authorPhone: "", content: "" },
+    onSubmit: async (values, helpers) => {
+      if (!currentPost) return;
+      const result = await dispatch(submitComment({
+        postId: currentPost._id,
+        payload: {
+          content: values.content,
+          parentId: null,
+          ...(savedCommenter ? {} : { authorName: values.authorName, authorPhone: values.authorPhone }),
+        },
+      }));
+      if (submitComment.fulfilled.match(result)) {
+        helpers.resetForm();
+        const updatedCookie = getCommenterFromCookie();
+        if (updatedCookie) setSavedCommenter(updatedCookie);
+      }
+    },
+  });
+
+  const replyFormik = useFormik({
+    initialValues: { authorName: "", authorPhone: "", content: "" },
+    onSubmit: async (values, helpers) => {
+      if (!currentPost || !replyingToId || !values.content.trim()) return;
+      const result = await dispatch(submitComment({
+        postId: currentPost._id,
+        payload: {
+          content: values.content,
+          parentId: replyingToId,
+          ...(savedCommenter ? {} : { authorName: values.authorName, authorPhone: values.authorPhone }),
+        },
+      }));
+      if (submitComment.fulfilled.match(result)) {
+        helpers.resetForm();
+        setReplyingToId(null);
+        const updatedCookie = getCommenterFromCookie();
+        if (updatedCookie) setSavedCommenter(updatedCookie);
+      }
+    },
+  });
 
   useEffect(() => {
     if (slug) {
@@ -208,58 +245,6 @@ export const BlogDetailPage: React.FC = () => {
     setUserVotes(updatedMap);
     saveStoredVotes(updatedMap);
     dispatch(voteOnComment({ commentId, upDelta, downDelta }));
-  };
-
-  // Submit top-level comment
-  const handleCommentSubmit = async (
-    e: React.FormEvent<HTMLFormElement>,
-  ): Promise<void> => {
-    e.preventDefault();
-    if (!currentPost) return;
-
-    const result = await dispatch(
-      submitComment({
-        postId: currentPost._id,
-        payload: {
-          content,
-          parentId: null,
-          ...(savedCommenter ? {} : { authorName, authorPhone }),
-        },
-      }),
-    );
-
-    if (submitComment.fulfilled.match(result)) {
-      setContent("");
-      const updatedCookie = getCommenterFromCookie();
-      if (updatedCookie) setSavedCommenter(updatedCookie);
-    }
-  };
-
-  // Submit reply to a comment
-  const handleReplySubmit = async (
-    e: React.FormEvent<HTMLFormElement>,
-    parentId: string,
-  ): Promise<void> => {
-    e.preventDefault();
-    if (!currentPost || !replyContent.trim()) return;
-
-    const result = await dispatch(
-      submitComment({
-        postId: currentPost._id,
-        payload: {
-          content: replyContent,
-          parentId,
-          ...(savedCommenter ? {} : { authorName, authorPhone }),
-        },
-      }),
-    );
-
-    if (submitComment.fulfilled.match(result)) {
-      setReplyContent("");
-      setReplyingToId(null);
-      const updatedCookie = getCommenterFromCookie();
-      if (updatedCookie) setSavedCommenter(updatedCookie);
-    }
   };
 
   // Copy URL for sharing
@@ -367,7 +352,7 @@ export const BlogDetailPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setReplyingToId((prev) => (prev === cmt._id ? null : cmt._id));
-                setReplyContent("");
+                void replyFormik.resetForm();
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-[#5C574F] hover:text-[#26231F] hover:bg-[#F5F1E8] transition-colors cursor-pointer"
             >
@@ -380,7 +365,7 @@ export const BlogDetailPage: React.FC = () => {
         {/* Inline Reply Form */}
         {!isReply && replyingToId === cmt._id && (
           <form
-            onSubmit={(e) => handleReplySubmit(e, cmt._id)}
+            onSubmit={replyFormik.handleSubmit}
             className="mt-3 p-4 rounded-xl bg-[#FAF8F5] border border-[#E2DDD4] space-y-3"
           >
             <div className="flex items-center justify-between text-xs text-[#6E685F]">
@@ -402,16 +387,18 @@ export const BlogDetailPage: React.FC = () => {
                 <input
                   type="text"
                   required
-                  value={authorName}
-                  onChange={(e) => setAuthorName(e.target.value)}
+                  onChange={replyFormik.handleChange}
+                  name="authorName"
+                  value={replyFormik.values.authorName}
                   placeholder="Your Name *"
                   className="w-full px-3 py-2 rounded-lg border border-[#DCD5C9] bg-white text-xs focus:outline-none focus:border-[#2B2824]"
                 />
                 <input
                   type="tel"
                   required
-                  value={authorPhone}
-                  onChange={(e) => setAuthorPhone(e.target.value)}
+                  name="authorPhone"
+                  value={replyFormik.values.authorPhone}
+                  onChange={replyFormik.handleChange}
                   placeholder="Phone Number (e.g. 0912345678) *"
                   className="w-full px-3 py-2 rounded-lg border border-[#DCD5C9] bg-white text-xs focus:outline-none focus:border-[#2B2824]"
                 />
@@ -421,8 +408,9 @@ export const BlogDetailPage: React.FC = () => {
             <textarea
               rows={2}
               required
-              value={replyContent}
-              onChange={(e) => setReplyContent(e.target.value)}
+              name="content"
+              value={replyFormik.values.content}
+              onChange={replyFormik.handleChange}
               placeholder={`Write a reply to ${cmt.authorName}...`}
               className="w-full px-3 py-2 rounded-lg border border-[#DCD5C9] bg-white text-xs focus:outline-none focus:border-[#2B2824]"
             />
@@ -430,7 +418,7 @@ export const BlogDetailPage: React.FC = () => {
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setReplyingToId(null)}
+                onClick={() => { setReplyingToId(null); void replyFormik.resetForm(); }}
                 className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#5C574F] hover:bg-[#EAE5DC] cursor-pointer"
               >
                 Cancel
@@ -700,7 +688,7 @@ export const BlogDetailPage: React.FC = () => {
 
           {/* New Top-Level Comment Form */}
           <form
-            onSubmit={handleCommentSubmit}
+            onSubmit={commentFormik.handleSubmit}
             className="p-6 rounded-2xl border border-[#E6E0D6] bg-white space-y-4"
           >
             {savedCommenter ? (
@@ -731,8 +719,9 @@ export const BlogDetailPage: React.FC = () => {
                   <input
                     type="text"
                     required
-                    value={authorName}
-                    onChange={(e) => setAuthorName(e.target.value)}
+                    name="authorName"
+                    value={commentFormik.values.authorName}
+                    onChange={commentFormik.handleChange}
                     placeholder="Enter your name"
                     className="w-full px-3.5 py-2 rounded-xl border border-[#DCD5C9] bg-[#FAF8F5]/50 text-sm focus:outline-none focus:border-[#2B2824]"
                   />
@@ -747,8 +736,9 @@ export const BlogDetailPage: React.FC = () => {
                   <input
                     type="tel"
                     required
-                    value={authorPhone}
-                    onChange={(e) => setAuthorPhone(e.target.value)}
+                    name="authorPhone"
+                    value={commentFormik.values.authorPhone}
+                    onChange={commentFormik.handleChange}
                     placeholder="0912345678"
                     className="w-full px-3.5 py-2 rounded-xl border border-[#DCD5C9] bg-[#FAF8F5]/50 text-sm focus:outline-none focus:border-[#2B2824]"
                   />
@@ -760,8 +750,9 @@ export const BlogDetailPage: React.FC = () => {
               <textarea
                 rows={3}
                 required
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
+                name="content"
+                value={commentFormik.values.content}
+                onChange={commentFormik.handleChange}
                 placeholder="Share your thoughts or ask a question..."
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-[#FAF8F5]/50 text-sm focus:outline-none focus:border-[#2B2824]"
               />

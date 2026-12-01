@@ -165,7 +165,7 @@ export const Footer: React.FC<FooterProps> = ({ containerWidth = 'max-w-5xl' }) 
         </div>
 
         {/* Bottom Bar: Copyright, Stack & Back to Top */}
-        <div className="pt-6 border-t border-[#E6E0D6] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A746B]">
+        <div className="pt-6 border-t border-[#E6E0D6] flex flex-col sm:flex-row-reverse items-center justify-between gap-4 text-xs text-[#7A746B]">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <span>
               © {new Date().getFullYear()}{' '}

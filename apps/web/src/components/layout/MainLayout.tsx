@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import portfolioData from '../../data/portfolio.json';
@@ -21,6 +21,10 @@ export const MainLayout: React.FC = () => {
   ];
 
   const containerWidth = isBlogDetail ? 'max-w-6xl' : 'max-w-5xl';
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#26231F]">

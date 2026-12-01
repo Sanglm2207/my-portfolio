@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useFormik } from 'formik';
 import { TiptapEditor } from '../components/editor/TiptapEditor';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { createNewPost } from '../store/slices/blogSlice';
@@ -19,30 +20,24 @@ export const BlogCreatePage: React.FC = () => {
   const navigate = useNavigate();
   const { submitting, error } = useAppSelector((state) => state.blog);
 
-  const [title, setTitle] = useState('');
-  const [slug, setSlug] = useState('');
-  const [author, setAuthor] = useState('Kai Dev');
-  const [summary, setSummary] = useState('');
-  const [tagsInput, setTagsInput] = useState('');
-  const [content, setContent] = useState('');
-
-  const handleTitleChange = (value: string): void => {
-    setTitle(value);
-    setSlug(generateSlug(value));
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
-    e.preventDefault();
-    const tags = tagsInput
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean);
-
-    const result = await dispatch(createNewPost({ title, slug, author, summary, content, tags }));
-    if (createNewPost.fulfilled.match(result)) {
-      navigate(`/blog/${result.payload.slug}`);
-    }
-  };
+  const formik = useFormik({
+    initialValues: { title: '', slug: '', author: 'Kai Dev', summary: '', tagsInput: '', content: '' },
+    onSubmit: async (values, helpers) => {
+      const tags = values.tagsInput.split(',').map((tag) => tag.trim()).filter(Boolean);
+      const result = await dispatch(createNewPost({
+        title: values.title,
+        slug: values.slug,
+        author: values.author,
+        summary: values.summary,
+        content: values.content,
+        tags,
+      }));
+      if (createNewPost.fulfilled.match(result)) {
+        helpers.resetForm();
+        navigate(`/blog/${result.payload.slug}`);
+      }
+    },
+  });
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -56,7 +51,7 @@ export const BlogCreatePage: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={formik.handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-[#26231F] mb-1.5">
             Article Title *
@@ -64,8 +59,12 @@ export const BlogCreatePage: React.FC = () => {
           <input
             type="text"
             required
-            value={title}
-            onChange={(e) => handleTitleChange(e.target.value)}
+            name="title"
+            value={formik.values.title}
+            onChange={(event) => {
+              void formik.setFieldValue('title', event.target.value);
+              void formik.setFieldValue('slug', generateSlug(event.target.value));
+            }}
             placeholder="e.g., Mastering Redis in Production: Caching to Distributed Locks"
             className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-white text-sm focus:outline-none focus:border-[#2B2824]"
           />
@@ -79,8 +78,9 @@ export const BlogCreatePage: React.FC = () => {
             <input
               type="text"
               required
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
+              name="slug"
+              value={formik.values.slug}
+              onChange={formik.handleChange}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-[#F5F1E8]/60 text-sm focus:outline-none focus:border-[#2B2824]"
             />
           </div>
@@ -92,8 +92,9 @@ export const BlogCreatePage: React.FC = () => {
             <input
               type="text"
               required
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
+              name="author"
+              value={formik.values.author}
+              onChange={formik.handleChange}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-white text-sm focus:outline-none focus:border-[#2B2824]"
             />
           </div>
@@ -104,8 +105,9 @@ export const BlogCreatePage: React.FC = () => {
             </label>
             <input
               type="text"
-              value={tagsInput}
-              onChange={(e) => setTagsInput(e.target.value)}
+              name="tagsInput"
+              value={formik.values.tagsInput}
+              onChange={formik.handleChange}
               placeholder="Redis, Node.js, System Design"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-white text-sm focus:outline-none focus:border-[#2B2824]"
             />
@@ -119,8 +121,9 @@ export const BlogCreatePage: React.FC = () => {
           <textarea
             rows={2}
             required
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
+            name="summary"
+            value={formik.values.summary}
+            onChange={formik.handleChange}
             placeholder="Brief overview of what readers will learn..."
             className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD5C9] bg-white text-sm focus:outline-none focus:border-[#2B2824]"
           />
@@ -130,7 +133,7 @@ export const BlogCreatePage: React.FC = () => {
           <label className="block text-sm font-semibold text-[#26231F] mb-1.5">
             Content *
           </label>
-          <TiptapEditor content={content} onChange={setContent} />
+          <TiptapEditor content={formik.values.content} onChange={(value) => void formik.setFieldValue('content', value)} />
         </div>
 
         <div className="flex justify-end gap-3 pt-2">
