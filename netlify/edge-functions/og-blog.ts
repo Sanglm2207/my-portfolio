@@ -38,7 +38,7 @@ export default async (request: Request, context: EdgeContext) => {
 
     const title = post.title.replace(/"/g, '&quot;');
     const description = (post.summary || '').replace(/"/g, '&quot;');
-    const image = post.coverImage || 'https://kaidev99.netlify.app/og-image.png';
+    const image = post.coverImage || 'https://kaidev99.netlify.app/images/hero-illustration.png';
 
     return new Response(
       `<!doctype html>
