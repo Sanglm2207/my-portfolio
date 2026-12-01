@@ -1,7 +1,3 @@
-type EdgeContext = {
-  next: () => Promise<Response>;
-};
-
 const BOT_AGENTS = [
   'facebookexternalhit',
   'Facebot',
@@ -14,7 +10,26 @@ const BOT_AGENTS = [
   'WhatsApp',
 ];
 
-export default async (request: Request, context: EdgeContext) => {
+function extractFirstImageFromContent(content?: string): string | null {
+  if (!content) return null;
+
+  const htmlImgMatch = content.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (htmlImgMatch?.[1]) {
+    return htmlImgMatch[1];
+  }
+
+  const mdImgMatch = content.match(/!\[[^\]]*\]\(([^)\s]+)/);
+  if (mdImgMatch?.[1]) {
+    return mdImgMatch[1];
+  }
+
+  return null;
+}
+
+export default async (
+  request: Request,
+  context: { next: () => Promise<Response> }
+) => {
   const userAgent = request.headers.get('user-agent') || '';
   const isBot = BOT_AGENTS.some((bot) =>
     userAgent.toLowerCase().includes(bot.toLowerCase())
@@ -38,7 +53,16 @@ export default async (request: Request, context: EdgeContext) => {
 
     const title = post.title.replace(/"/g, '&quot;');
     const description = (post.summary || '').replace(/"/g, '&quot;');
-    const image = post.coverImage || 'https://kaidev99.netlify.app/images/hero-illustration.png';
+
+    const contentImage = extractFirstImageFromContent(post.content);
+    let image =
+      post.coverImage ||
+      contentImage ||
+      'https://kaidev99.netlify.app/images/hero-illustration.png';
+
+    if (image.startsWith('/')) {
+      image = `https://kaidev99.netlify.app${image}`;
+    }
 
     return new Response(
       `<!doctype html>
