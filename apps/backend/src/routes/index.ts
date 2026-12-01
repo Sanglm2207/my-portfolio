@@ -6,6 +6,7 @@ import {
   addComment,
   votePost,
   voteComment,
+  deletePostBySlug,
 } from '../controllers/blog.controller';
 import { handleContactSubmit } from '../controllers/contact.controller';
 
@@ -18,6 +19,7 @@ router.post('/posts', createPost);
 router.post('/posts/:postId/comments', addComment);
 router.post('/posts/:postId/vote', votePost);
 router.post('/posts/comments/:commentId/vote', voteComment);
+router.delete('/slug/:slug', deletePostBySlug);
 
 router.post('/contact', handleContactSubmit);
 

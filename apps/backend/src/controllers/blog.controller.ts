@@ -253,3 +253,31 @@ export const voteComment = async (req: Request, res: Response): Promise<void> =>
     res.status(500).json({ success: false, message: (error as Error).message });
   }
 };
+
+export const deletePostBySlug = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { slug } = req.params;
+
+    const deletedPost = await PostModel.findOneAndDelete({ slug });
+
+    if (!deletedPost) {
+      res.status(404).json({
+        success: false,
+        message: `Post with slug "${slug}" not found`,
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Post deleted successfully',
+      data: deletedPost,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Failed to delete post',
+      error: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
