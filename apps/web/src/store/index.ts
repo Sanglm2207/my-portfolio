@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
-import blogReducer from './slices/blogSlice';
-import contactReducer from './slices/contactSlice';
+import { blogReducer } from './blog';
+import { contactReducer } from './contact';
 
 export const store = configureStore({
   reducer: {

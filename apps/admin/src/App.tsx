@@ -6,17 +6,17 @@ import { BlogListPage } from './pages/BlogListPage';
 import { CommenterListPage } from './pages/CommenterListPage';
 import { LoginPage } from './pages/LoginPage';
 import { useAppDispatch, useAppSelector } from './store/hooks';
-import { checkSession, sessionExpired } from './store/slices/authSlice';
+import { checkSession, selectAuthStatus, sessionExpired } from './store/auth';
 
 function RequireAuth() {
-  const status = useAppSelector((state) => state.auth.status);
+  const status = useAppSelector(selectAuthStatus);
   if (status === 'checking') return <div className="loading-screen"><span className="loader"/>Đang xác thực phiên…</div>;
   return status === 'authenticated' ? <Outlet/> : <Navigate to="/login" replace/>;
 }
 
 function AppRoutes() {
   const dispatch = useAppDispatch();
-  const status = useAppSelector((state) => state.auth.status);
+  const status = useAppSelector(selectAuthStatus);
   useEffect(() => {
     void dispatch(checkSession());
     const onUnauthorized = () => { dispatch(sessionExpired()); };

@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Code2, MapPin, Sparkles } from "lucide-react";
 import portfolioData from "../data/portfolio.json";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { fetchPosts } from "../store/slices/blogSlice";
+import { fetchPosts, selectBlogState } from "../store/blog";
 import { SEOHead } from "../components/common/SEOHead";
 import { ResumePreviewButton } from "../components/common/ResumePreviewButton";
 
 export const HomePage: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { posts, loading } = useAppSelector((state) => state.blog);
+  const { posts, loading } = useAppSelector(selectBlogState);
   const [imgError, setImgError] = useState(false);
 
   const { profile, stats, skills } = portfolioData;

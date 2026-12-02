@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, EyeOff, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { fetchAdminPosts, updateAdminPostStatus, type AdminPost, type PostStatus } from '../store/slices/blogSlice';
+import {
+  fetchAdminPosts,
+  selectBlogState,
+  updateAdminPostStatus,
+  type AdminPost,
+  type PostStatus,
+} from '../store/blog';
 
 const statusTabs: Array<{ key: 'all' | PostStatus; label: string }> = [
   { key: 'all', label: 'Tất cả' }, { key: 'published', label: 'Đang hiển thị' },
@@ -10,7 +16,7 @@ const statusTabs: Array<{ key: 'all' | PostStatus; label: string }> = [
 ];
 export function BlogListPage() {
   const dispatch = useAppDispatch();
-  const { posts, loading, error } = useAppSelector((state) => state.blog);
+  const { posts, loading, error } = useAppSelector(selectBlogState);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | PostStatus>('all');
   const [notice, setNotice] = useState('');

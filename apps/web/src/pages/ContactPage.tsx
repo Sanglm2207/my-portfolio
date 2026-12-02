@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import portfolioData from '../data/portfolio.json';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { resetContactStatus, sendContactForm } from '../store/slices/contactSlice';
+import { resetContactStatus, selectContactState, sendContactForm } from '../store/contact';
 import { SEOHead } from '../components/common/SEOHead';
 
 const QUICK_TOPICS: string[] = [
@@ -27,7 +27,7 @@ const QUICK_TOPICS: string[] = [
 
 export const ContactPage: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { loading, successMessage, error } = useAppSelector((state) => state.contact);
+  const { loading, successMessage, error } = useAppSelector(selectContactState);
   const { profile } = portfolioData;
 
   const formik = useFormik({

@@ -12,7 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { fetchPosts } from '../store/slices/blogSlice';
+import { fetchPosts, selectBlogState } from '../store/blog';
 import { SEOHead } from '../components/common/SEOHead';
 import { BackToTopButton } from '../components/common/BackToTopButton';
 
@@ -20,7 +20,7 @@ type ViewMode = 'grid' | 'list';
 
 export const BlogListPage: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { posts, loading, error } = useAppSelector((state) => state.blog);
+  const { posts, loading, error } = useAppSelector(selectBlogState);
 
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [selectedTag, setSelectedTag] = useState<string>('All');

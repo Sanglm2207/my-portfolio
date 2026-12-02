@@ -1,32 +1,12 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { AxiosError } from 'axios';
-import { IApiResponse, IContactRequest } from '@portfolio/shared';
-import { axiosClient } from '../../api/axiosClient';
-
-export interface ContactState {
-  loading: boolean;
-  successMessage: string | null;
-  error: string | null;
-}
+import { createSlice } from '@reduxjs/toolkit';
+import { sendContactForm } from './actions';
+import type { ContactState } from './types';
 
 const initialState: ContactState = {
   loading: false,
   successMessage: null,
   error: null,
 };
-
-export const sendContactForm = createAsyncThunk<string, IContactRequest, { rejectValue: string }>(
-  'contact/send',
-  async (payload, { rejectWithValue }) => {
-    try {
-      const res = await axiosClient.post<IApiResponse>('/contact', payload);
-      return res.data.message;
-    } catch (err) {
-      const axiosErr = err as AxiosError<IApiResponse>;
-      return rejectWithValue(axiosErr.response?.data?.message || 'Gửi liên hệ thất bại.');
-    }
-  }
-);
 
 const contactSlice = createSlice({
   name: 'contact',
@@ -56,4 +36,4 @@ const contactSlice = createSlice({
 });
 
 export const { resetContactStatus } = contactSlice.actions;
-export default contactSlice.reducer;
+export const contactReducer = contactSlice.reducer;

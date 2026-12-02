@@ -2,12 +2,12 @@ import { ReactNode } from 'react';
 import { FileText, LogOut, Users } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { logout } from '../../store/slices/authSlice';
+import { logout, selectAuthUsername } from '../../store/auth';
 
 type Props = { children?: ReactNode };
 export function AdminLayout({ children }: Props) {
   const dispatch = useAppDispatch();
-  const username = useAppSelector((state) => state.auth.username);
+  const username = useAppSelector(selectAuthUsername);
   const signOut = async () => { await dispatch(logout()); };
   return <div className="shell">
     <aside className="sidebar">

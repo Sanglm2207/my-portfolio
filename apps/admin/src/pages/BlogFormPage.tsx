@@ -4,7 +4,14 @@ import { ArrowLeft, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { TiptapEditor } from '@portfolio/editor';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { clearBlogError, clearCurrentPost, fetchAdminPost, saveAdminPost, type PostInput } from '../store/slices/blogSlice';
+import {
+  clearBlogError,
+  clearCurrentPost,
+  fetchAdminPost,
+  saveAdminPost,
+  selectBlogState,
+  type PostInput,
+} from '../store/blog';
 
 type FormValues = PostInput & { tagsInput: string };
 const slugify = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
@@ -17,7 +24,7 @@ export function BlogFormPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const editing = Boolean(id);
-  const { currentPost, loading, saving, error } = useAppSelector((state) => state.blog);
+  const { currentPost, loading, saving, error } = useAppSelector(selectBlogState);
   useEffect(() => {
     dispatch(clearBlogError());
     if (id) void dispatch(fetchAdminPost(id));

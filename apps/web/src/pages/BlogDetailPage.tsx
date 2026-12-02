@@ -28,7 +28,8 @@ import {
   submitComment,
   voteOnComment,
   voteOnPost,
-} from "../store/slices/blogSlice";
+  selectBlogState,
+} from "../store/blog";
 import {
   CommenterCookieData,
   getCommenterFromCookie,
@@ -115,7 +116,7 @@ export const BlogDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const dispatch = useAppDispatch();
   const { currentPost, comments, loading, submitting, error, recommendations, recommendationsLoading } = useAppSelector(
-    (state) => state.blog,
+    selectBlogState,
   );
 
   const [savedCommenter, setSavedCommenter] =

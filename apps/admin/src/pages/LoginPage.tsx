@@ -2,12 +2,12 @@ import { Formik, Form, Field } from 'formik';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { login } from '../store/slices/authSlice';
+import { login, selectAuthState } from '../store/auth';
 
 export function LoginPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { submitting, error } = useAppSelector((state) => state.auth);
+  const { submitting, error } = useAppSelector(selectAuthState);
   return <main className="login-screen"><section className="login-card">
     <div className="brand-mark"><ShieldCheck size={22}/></div><p className="eyebrow">KAI DEV · WORKSPACE</p><h1>Chào mừng trở lại.</h1><p className="muted">Đăng nhập để quản trị nội dung website.</p>
     {error && <div className="alert">{error}</div>}

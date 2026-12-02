@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MessageCircle, Search, Users } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { fetchAdminCommenters } from '../store/slices/commenterSlice';
+import { fetchAdminCommenters, selectCommentersState } from '../store/commenters';
 
 const dateLabel = (value: string) => new Date(value).toLocaleDateString('vi-VN', { day: '2-digit', month: 'short', year: 'numeric' });
 export function CommenterListPage() {
   const dispatch = useAppDispatch();
-  const { items, loading, error } = useAppSelector((state) => state.commenters);
+  const { items, loading, error } = useAppSelector(selectCommentersState);
   const [query, setQuery] = useState('');
   useEffect(() => { void dispatch(fetchAdminCommenters()); }, [dispatch]);
   const visible = useMemo(() => items.filter((person) => `${person.authorName} ${person.authorPhone}`.toLowerCase().includes(query.toLowerCase())), [items, query]);
