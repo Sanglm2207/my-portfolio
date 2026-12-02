@@ -23,6 +23,7 @@ export const Footer: React.FC<FooterProps> = ({ containerWidth = 'max-w-5xl' }) 
     { to: '/', label: 'Home' },
     { to: '/about', label: 'About' },
     { to: '/projects', label: 'Projects' },
+    { to: '/services', label: 'Services' },
     { to: '/blog', label: 'Blog' },
     { to: '/contact', label: 'Contact' },
   ];

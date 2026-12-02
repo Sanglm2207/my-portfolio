@@ -9,6 +9,7 @@ export const MainLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isBlogDetail =
     location.pathname.startsWith('/blog/') && location.pathname !== '/blog/new';
+  const isServicesPage = location.pathname === '/services';
 
   const { profile } = portfolioData;
 
@@ -16,11 +17,12 @@ export const MainLayout: React.FC = () => {
     { to: '/', label: 'Home' },
     { to: '/about', label: 'About' },
     { to: '/projects', label: 'Projects' },
+    { to: '/services', label: 'Services' },
     { to: '/blog', label: 'Blog' },
     { to: '/contact', label: 'Contact' },
   ];
 
-  const containerWidth = isBlogDetail ? 'max-w-6xl' : 'max-w-5xl';
+  const containerWidth = isBlogDetail || isServicesPage ? 'max-w-6xl' : 'max-w-5xl';
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -44,7 +46,7 @@ export const MainLayout: React.FC = () => {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `text-sm transition-colors ${
+                  `rounded-sm text-sm transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8A7B63] ${
                     isActive
                       ? 'text-[#26231F] font-semibold underline underline-offset-4 decoration-[#C4B9A8]'
                       : 'text-[#6E6961] hover:text-[#26231F]'
@@ -77,7 +79,7 @@ export const MainLayout: React.FC = () => {
                   end={item.to === '/'}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                    `rounded-lg px-3 py-2.5 text-sm transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A7B63] ${
                       isActive ? 'bg-[#F0ECE3] font-semibold text-[#26231F]' : 'text-[#6E6961] hover:bg-[#F5F1E8] hover:text-[#26231F]'
                     }`
                   }

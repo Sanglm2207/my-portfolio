@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useFormik } from 'formik';
+import { useSearchParams } from 'react-router-dom';
 import {
   ArrowUpRight,
   Check,
@@ -26,12 +27,18 @@ const QUICK_TOPICS: string[] = [
 ];
 
 export const ContactPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const dispatch = useAppDispatch();
   const { loading, successMessage, error } = useAppSelector(selectContactState);
   const { profile } = portfolioData;
 
   const formik = useFormik({
-    initialValues: { name: '', email: '', subject: '', message: '' },
+    initialValues: {
+      name: '',
+      email: '',
+      subject: searchParams.get('subject') ?? '',
+      message: '',
+    },
     onSubmit: async (values, helpers) => {
       const result = await dispatch(sendContactForm(values));
       if (sendContactForm.fulfilled.match(result)) helpers.resetForm();
