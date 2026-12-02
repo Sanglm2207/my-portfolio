@@ -65,7 +65,7 @@ export const Navbar: React.FC<NavbarProps> = ({ containerWidth = 'max-w-5xl' }) 
       </div>
       {mobileMenuOpen && (
         <nav id="mobile-navigation" className="sm:hidden border-t border-[#EAE5DC] px-4 py-3">
-          <div className="max-w-5xl mx-auto grid grid-cols-2 gap-1">
+          <div className={`${containerWidth} mx-auto grid grid-cols-2 gap-1`}>
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
