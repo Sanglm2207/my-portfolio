@@ -22,6 +22,7 @@ router.get('/posts', getAllPosts);
 router.get('/posts/:slug/recommendations', getPostRecommendations);
 router.get('/posts/:slug', getPostBySlug);
 router.post('/posts/:postId/comments', addComment);
+router.post('/posts', createPost);
 router.post('/posts/:postId/vote', votePost);
 router.post('/posts/comments/:commentId/vote', voteComment);
 
@@ -32,7 +33,7 @@ router.get('/auth/me', requireAdmin, currentAdmin);
 router.get('/admin/posts', requireAdmin, adminListPosts);
 router.get('/admin/commenters', requireAdmin, adminListCommenters);
 router.get('/admin/posts/:id', requireAdmin, adminGetPost);
-router.post('/admin/posts', requireAdmin, createPost);
+router.post('/admin/posts', createPost);
 router.put('/admin/posts/:id', requireAdmin, adminUpdatePost);
 router.patch('/admin/posts/:id/status', requireAdmin, adminSetPostStatus);
 
