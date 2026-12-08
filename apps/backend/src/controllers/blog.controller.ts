@@ -64,7 +64,7 @@ export const createPost = async (
   res: Response<IApiResponse<unknown>>
 ): Promise<void> => {
   try {
-    const { title, slug, summary, content, author, tags } = req.body;
+    const { title, slug, summary, content, thumbnail, author, tags } = req.body;
 
     if (!title?.trim() || !slug?.trim() || !summary?.trim() || !content?.trim()) {
       res.status(400).json({
@@ -82,6 +82,7 @@ export const createPost = async (
       slug: slug.trim().toLowerCase(),
       summary: summary.trim(),
       content: cleanHtml,
+      thumbnail: thumbnail?.trim() || '',
       author: author?.trim() || 'Kai Dev',
       tags: tags ?? [],
       readingTime,
@@ -371,14 +372,14 @@ export const adminGetPost = async (req: Request, res: Response): Promise<void> =
 };
 
 export const adminUpdatePost = async (req: Request, res: Response): Promise<void> => {
-  const { title, slug, summary, content, author, tags } = req.body;
+  const { title, slug, summary, content, thumbnail, author, tags } = req.body;
   if (!title?.trim() || !slug?.trim() || !summary?.trim() || !content?.trim()) {
     res.status(400).json({ success: false, message: 'Please provide title, slug, summary, and content.' }); return;
   }
   try {
     const post = await PostModel.findByIdAndUpdate(req.params.id, {
       title: title.trim(), slug: slug.trim().toLowerCase(), summary: summary.trim(),
-      content: sanitizeTiptapContent(content), author: author?.trim() || 'Kai Dev', tags: tags ?? [],
+      content: sanitizeTiptapContent(content), thumbnail: thumbnail?.trim() || '', author: author?.trim() || 'Kai Dev', tags: tags ?? [],
       readingTime: calculateReadingTime(sanitizeTiptapContent(content)),
     }, { new: true, runValidators: true });
     if (!post) { res.status(404).json({ success: false, message: 'Post not found' }); return; }
@@ -415,13 +416,15 @@ export const getPostOgMeta = async (req: Request, res: Response): Promise<void> 
     const description = escapeHtml(post.summary || '');
     const canonicalUrl = `${baseUrl}/blog/${encodeURIComponent(post.slug)}`;
 
-    // Lấy coverImage -> nếu không có thì lấy ảnh đầu tiên trong content -> fallback
     const imgMatch = post.content?.match(/<img[^>]+src=["']([^"']+)["']/i);
     const contentImg = imgMatch?.[1]?.replace(/&amp;/g, '&');
-    let image = contentImg || fallbackImage;
+    let image = post.thumbnail?.trim() || contentImg || fallbackImage;
 
     if (image.startsWith('/')) image = `${baseUrl}${image}`;
     else if (image.startsWith('//')) image = `https:${image}`;
+    else if (!/^https?:\/\//i.test(image)) image = `${baseUrl}/${image.replace(/^\/+/, '')}`;
+
+    image = escapeHtml(image);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.status(200).send(`<!doctype html>

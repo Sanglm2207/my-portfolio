@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Formik, Form, Field, useFormikContext } from 'formik';
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { TiptapEditor } from '@portfolio/editor';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { axiosClient, getApiError } from '../api/axiosClient';
 import {
   clearBlogError,
   clearCurrentPost,
@@ -25,6 +26,8 @@ export function BlogFormPage() {
   const dispatch = useAppDispatch();
   const editing = Boolean(id);
   const { currentPost, loading, saving, error } = useAppSelector(selectBlogState);
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
+  const [thumbnailError, setThumbnailError] = useState('');
   useEffect(() => {
     dispatch(clearBlogError());
     if (id) void dispatch(fetchAdminPost(id));
@@ -32,7 +35,7 @@ export function BlogFormPage() {
   }, [dispatch, id]);
   const initialValues = useMemo<FormValues>(() => ({
     title: currentPost?.title ?? '', slug: currentPost?.slug ?? '', summary: currentPost?.summary ?? '',
-    content: currentPost?.content ?? '', author: currentPost?.author ?? 'Kai Dev', tags: currentPost?.tags ?? [],
+    content: currentPost?.content ?? '', thumbnail: currentPost?.thumbnail ?? '', author: currentPost?.author ?? 'Kai Dev', tags: currentPost?.tags ?? [],
     tagsInput: currentPost?.tags?.join(', ') ?? '',
   }), [currentPost]);
   if (editing && loading && !currentPost) return <div className="loading-screen"><span className="loader"/>Đang tải bài viết…</div>;
@@ -56,6 +59,33 @@ export function BlogFormPage() {
           <div className="form-actions"><Link className="button secondary" to="/admin/posts">Huỷ bỏ</Link><button className="button primary" type="submit" disabled={saving || isSubmitting}>{saving ? 'Đang lưu…' : 'Lưu bài viết'}<ArrowUpRight size={16}/></button></div>
         </div>
         <aside className="editor-aside"><section className="form-panel"><div className="section-title"><span>03</span><div><strong>Thông tin xuất bản</strong><small>Thông tin bổ sung.</small></div></div>
+          <label>Ảnh thumbnail<Field name="thumbnail" type="url" placeholder="https://example.com/image.jpg"/></label>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            disabled={uploadingThumbnail}
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              setUploadingThumbnail(true);
+              setThumbnailError('');
+              const formData = new FormData();
+              formData.append('thumbnail', file);
+              try {
+                const response = await axiosClient.post('/admin/uploads/thumbnail', formData, {
+                  headers: { 'Content-Type': 'multipart/form-data' },
+                });
+                void setFieldValue('thumbnail', response.data.data.url);
+              } catch (uploadError) {
+                setThumbnailError(getApiError(uploadError));
+              } finally {
+                setUploadingThumbnail(false);
+                event.target.value = '';
+              }
+            }}
+          />
+          {thumbnailError && <small className="field-hint" style={{ color: '#a24837' }}>{thumbnailError}</small>}
+          <small className="field-hint">{uploadingThumbnail ? 'Đang tải thumbnail...' : 'Tải file hoặc dán link. Để trống để tự dùng ảnh <img> đầu tiên trong nội dung.'}</small>
           <label>Tác giả<Field name="author" required/></label><label>Chủ đề<Field name="tagsInput" placeholder="React, TypeScript, Frontend"/><small className="field-hint">Phân tách các chủ đề bằng dấu phẩy.</small></label>
           <div className="publish-info"><span className="publish-dot"/>Sau khi lưu, bài viết sẽ hiển thị trên website.</div>
         </section><div className="aside-note"><ShieldCheck size={17}/><span>Nội dung được kiểm tra và làm sạch trước khi lưu.</span></div></aside>

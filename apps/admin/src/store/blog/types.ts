@@ -6,6 +6,7 @@ export type AdminPost = {
   slug: string;
   summary: string;
   content: string;
+  thumbnail: string;
   author: string;
   tags: string[];
   status: PostStatus;

@@ -5,6 +5,7 @@ export interface PostDTO {
     author: string;
     summary: string;
     content: string;
+    thumbnail?: string;
     tags: string[];
     readingTime: number;
     views: number;

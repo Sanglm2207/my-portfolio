@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { Application, Request, Response } from 'express';
+import path from 'node:path';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { connectDB } from './config/db';
@@ -27,6 +28,8 @@ app.use(
 );
 app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser(process.env.COOKIE_SECRET));
+
+app.use('/public', express.static(path.join(process.cwd(), 'apps/backend/public')));
 
 // Health check
 app.get('/health', (_req: Request, res: Response) => {

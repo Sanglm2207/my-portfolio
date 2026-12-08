@@ -5,6 +5,7 @@ export interface IPostDocument extends Document {
   slug: string;
   summary: string;
   content: string;
+  thumbnail: string;
   author: string;
   views: number;
   tags: string[];
@@ -22,6 +23,7 @@ const PostSchema = new Schema<IPostDocument>(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     summary: { type: String, required: true, trim: true },
     content: { type: String, required: true },
+    thumbnail: { type: String, default: '', trim: true },
     author: { type: String, default: 'Kai Dev', trim: true },
     views: { type: Number, default: 0 },
     tags: [{ type: String, trim: true }],

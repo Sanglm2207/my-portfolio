@@ -30,6 +30,7 @@ export interface ICreatePostRequest {
   author: string;
   summary: string;
   content: string;
+  thumbnail?: string;
   tags: string[];
 }
 
@@ -40,6 +41,7 @@ export interface IBlogPost {
   author: string;
   summary: string;
   content: string;
+  thumbnail?: string;
   tags: string[];
   readingTime: number;
   views: number;
