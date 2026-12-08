@@ -11,12 +11,4 @@
 
 [[edge_functions]]
   function = "social-meta"
-  path = "/"
-
-[[edge_functions]]
-  function = "social-meta"
-  path = "/blog"
-
-[[edge_functions]]
-  function = "social-meta"
-  path = "/blog/*"
+  path = "/*"
