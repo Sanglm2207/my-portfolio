@@ -1,5 +1,19 @@
 # Nếu là Bot mạng xã hội truy cập bài viết -> chuyển sang Backend Render lấy HTML Meta
 [[redirects]]
+  from = "/"
+  to = "https://my-portfolio-4beb.onrender.com/api/seo/home"
+  status = 200
+  force = true
+  conditions = { User-Agent = ["*facebookexternalhit*", "*Facebot*", "*Twitterbot*", "*LinkedInBot*", "*TelegramBot*", "*Zalo*", "*Discordbot*", "*Slackbot*", "*WhatsApp*"] }
+
+[[redirects]]
+  from = "/blog"
+  to = "https://my-portfolio-4beb.onrender.com/api/seo/blog"
+  status = 200
+  force = true
+  conditions = { User-Agent = ["*facebookexternalhit*", "*Facebot*", "*Twitterbot*", "*LinkedInBot*", "*TelegramBot*", "*Zalo*", "*Discordbot*", "*Slackbot*", "*WhatsApp*"] }
+
+[[redirects]]
   from = "/blog/:slug"
   to = "https://my-portfolio-4beb.onrender.com/api/posts/og/:slug"
   status = 200
@@ -7,11 +21,10 @@
   conditions = { User-Agent = ["*facebookexternalhit*", "*Facebot*", "*Twitterbot*", "*LinkedInBot*", "*TelegramBot*", "*Zalo*", "*Discordbot*", "*Slackbot*", "*WhatsApp*"] }
 
 [[redirects]]
-  from = "/blog/*"
-  to = "https://my-portfolio-4beb.onrender.com/api/posts/og/:splat"
+  from = "/sitemap.xml"
+  to = "https://my-portfolio-4beb.onrender.com/sitemap.xml"
   status = 200
-  force = true
-  
+
 # Người dùng thật -> trả về React SPA bình thường
 [[redirects]]
   from = "/*"

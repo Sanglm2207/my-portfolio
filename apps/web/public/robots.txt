@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /blog/new
 
-Sitemap: https://kaidev99.com/sitemap.xml
+Sitemap: https://kaidev99.netlify.app/sitemap.xml

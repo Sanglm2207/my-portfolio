@@ -13,6 +13,7 @@ import { handleContactSubmit } from '../controllers/contact.controller';
 import { adminGetPost, adminListCommenters, adminListPosts, adminSetPostStatus, adminUpdatePost } from '../controllers/blog.controller';
 import { currentAdmin, login, logout, refreshSession } from '../controllers/auth.controller';
 import { requireAdmin } from '../middleware/adminAuth';
+import { getBlogOgMeta, getHomeOgMeta } from '../controllers/seo.controller';
 
 const router = Router();
 
@@ -36,6 +37,8 @@ router.put('/admin/posts/:id', requireAdmin, adminUpdatePost);
 router.patch('/admin/posts/:id/status', requireAdmin, adminSetPostStatus);
 
 router.get('/posts/og/:slug', getPostOgMeta);
+router.get('/seo/home', getHomeOgMeta);
+router.get('/seo/blog', getBlogOgMeta);
 
 router.post('/contact', handleContactSubmit);
 

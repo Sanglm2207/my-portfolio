@@ -478,6 +478,7 @@ export const BlogDetailPage: React.FC = () => {
         publishedTime={currentPost.createdAt}
         authorName={currentPost.author}
         tags={currentPost.tags}
+        image={currentPost.content.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1]}
       />
 
       {/* Left Column: Sticky Table of Contents */}

@@ -9,6 +9,7 @@ interface SEOHeadProps {
   publishedTime?: string;
   authorName?: string;
   tags?: string[];
+  image?: string;
 }
 
 export const SEOHead: React.FC<SEOHeadProps> = ({
@@ -19,11 +20,15 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   publishedTime,
   authorName,
   tags,
+  image,
 }) => {
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://kaidev99.com').replace(/\/$/, '');
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://kaidev99.netlify.app').replace(/\/$/, '');
   const fullUrl = `${siteUrl}${path}`;
   const siteName = `${portfolioData.profile.name} - ${portfolioData.profile.role}`;
   const fullTitle = path === '' ? siteName : `${title} | ${portfolioData.profile.name}`;
+  const socialImage = image
+    ? (image.startsWith('http') ? image : `${siteUrl}${image}`)
+    : `${siteUrl}/images/og-default.png`;
 
   // Schema giúp Google hiển thị Sitelinks (Home, About, Projects, Blog, Contact)
   const websiteSchema = {
@@ -84,11 +89,19 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={fullUrl} />
+      <meta property="og:image" content={socialImage} />
+      <meta property="og:image:secure_url" content={socialImage} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={fullTitle} />
+      <meta property="og:locale" content="vi_VN" />
 
       {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={socialImage} />
+      <meta name="twitter:image:alt" content={fullTitle} />
 
       {/* Structured Data JSON-LD */}
       <script type="application/ld+json">{JSON.stringify(websiteSchema)}</script>

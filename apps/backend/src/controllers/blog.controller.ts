@@ -396,28 +396,32 @@ export const adminSetPostStatus = async (req: Request, res: Response): Promise<v
 
 // apps/backend/src/controllers/post.controller.ts
 export const getPostOgMeta = async (req: Request, res: Response): Promise<void> => {
-  const { slug } = req.params;
-  const fallbackImage = 'https://kaidev99.netlify.app/images/hero-illustration.png';
+  const slugParam = req.params.slug;
+  const slug = Array.isArray(slugParam) ? slugParam[0] : slugParam;
+  const baseUrl = (process.env.CLIENT_URL || 'https://kaidev99.netlify.app').replace(/\/$/, '');
+  const fallbackImage = `${baseUrl}/images/og-default.png`;
 
   try {
     const post = await PostModel.findOne({ slug, $or: [{ status: 'published' }, { status: { $exists: false } }] });
 
     if (!post) {
-      res.redirect(302, `https://kaidev99.netlify.app/blog/${slug}`);
+      res.redirect(302, `${baseUrl}/blog/${slug}`);
       return;
     }
 
-    const title = post.title.replace(/"/g, '&quot;');
-    const description = (post.summary || '').replace(/"/g, '&quot;');
+    const escapeHtml = (value: string): string =>
+      value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const title = escapeHtml(post.title);
+    const description = escapeHtml(post.summary || '');
+    const canonicalUrl = `${baseUrl}/blog/${encodeURIComponent(post.slug)}`;
 
     // Lấy coverImage -> nếu không có thì lấy ảnh đầu tiên trong content -> fallback
     const imgMatch = post.content?.match(/<img[^>]+src=["']([^"']+)["']/i);
     const contentImg = imgMatch?.[1]?.replace(/&amp;/g, '&');
     let image = contentImg || fallbackImage;
 
-    if (image.startsWith('/')) {
-      image = `https://kaidev99.netlify.app${image}`;
-    }
+    if (image.startsWith('/')) image = `${baseUrl}${image}`;
+    else if (image.startsWith('//')) image = `https:${image}`;
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.status(200).send(`<!doctype html>
@@ -426,21 +430,25 @@ export const getPostOgMeta = async (req: Request, res: Response): Promise<void> 
     <meta charset="UTF-8" />
     <title>${title} | Kai Dev</title>
     <meta name="description" content="${description}" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Kai Dev" />
     <meta property="og:type" content="article" />
-    <meta property="og:url" content="https://kaidev99.netlify.app/blog/${slug}" />
+    <meta property="og:url" content="${canonicalUrl}" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:image" content="${image}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${title}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="${description}" />
     <meta name="twitter:image" content="${image}" />
+    <meta name="twitter:image:alt" content="${title}" />
   </head>
   <body></body>
 </html>`);
   } catch {
-    res.redirect(302, `https://kaidev99.netlify.app/blog/${slug}`);
+    res.redirect(302, `${baseUrl}/blog/${encodeURIComponent(slug)}`);
   }
 };
