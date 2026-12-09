@@ -1,25 +1,4 @@
 [[redirects]]
-  from = "/"
-  to = "https://my-portfolio-4beb.onrender.com/api/seo/home"
-  status = 200
-  force = true
-  conditions = { User-Agent = ["*facebookexternalhit*", "*Facebot*", "*Twitterbot*", "*LinkedInBot*", "*TelegramBot*", "*Zalo*", "*Discordbot*", "*Slackbot*", "*WhatsApp*", "*meta-externalagent*", "*meta-externalfetcher*"] }
-
-[[redirects]]
-  from = "/blog"
-  to = "https://my-portfolio-4beb.onrender.com/api/seo/blog"
-  status = 200
-  force = true
-  conditions = { User-Agent = ["*facebookexternalhit*", "*Facebot*", "*Twitterbot*", "*LinkedInBot*", "*TelegramBot*", "*Zalo*", "*Discordbot*", "*Slackbot*", "*WhatsApp*", "*meta-externalagent*", "*meta-externalfetcher*"] }
-
-[[redirects]]
-  from = "/blog/:slug"
-  to = "https://my-portfolio-4beb.onrender.com/api/posts/og/:slug"
-  status = 200
-  force = true
-  conditions = { User-Agent = ["*facebookexternalhit*", "*Facebot*", "*Twitterbot*", "*LinkedInBot*", "*TelegramBot*", "*Zalo*", "*Discordbot*", "*Slackbot*", "*WhatsApp*", "*meta-externalagent*", "*meta-externalfetcher*"] }
-
-[[redirects]]
   from = "/sitemap.xml"
   to = "https://my-portfolio-4beb.onrender.com/sitemap.xml"
   status = 200
@@ -29,3 +8,7 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+[[edge_functions]]
+  function = "social-meta"
+  path = "/*"
