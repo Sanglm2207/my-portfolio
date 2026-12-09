@@ -26,8 +26,16 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   const fullUrl = `${siteUrl}${path}`;
   const siteName = `${portfolioData.profile.name} - ${portfolioData.profile.role}`;
   const fullTitle = path === '' ? siteName : `${title} | ${portfolioData.profile.name}`;
+  const normalizeImageUrl = (value: string): string => {
+    const driveMatch = value.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+    if (driveMatch?.[1]) return `https://drive.google.com/uc?export=view&id=${driveMatch[1]}`;
+    if (value.startsWith('//')) return `https:${value}`;
+    if (/^https?:\/\//i.test(value)) return value;
+    return `${siteUrl}${value.startsWith('/') ? value : `/${value}`}`;
+  };
+
   const socialImage = image
-    ? (image.startsWith('http') ? image : `${siteUrl}${image}`)
+    ? normalizeImageUrl(image)
     : `${siteUrl}/images/og-default.png`;
 
   // Schema giúp Google hiển thị Sitelinks (Home, About, Projects, Blog, Contact)
@@ -91,8 +99,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       <meta property="og:url" content={fullUrl} />
       <meta property="og:image" content={socialImage} />
       <meta property="og:image:secure_url" content={socialImage} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content={fullTitle} />
       <meta property="og:locale" content="vi_VN" />
 

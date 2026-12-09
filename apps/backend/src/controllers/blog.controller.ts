@@ -9,6 +9,21 @@ import { maskPhoneNumber } from '../utils/phone.util';
 const COOKIE_NAME = 'portfolio_commenter';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
+const normalizeImageUrl = (value: string, baseUrl: string): string => {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+
+  const driveFileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+  if (driveFileMatch?.[1]) {
+    return `https://drive.google.com/uc?export=view&id=${driveFileMatch[1]}`;
+  }
+
+  if (trimmed.startsWith('//')) return `https:${trimmed}`;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/')) return `${baseUrl}${trimmed}`;
+  return `${baseUrl}/${trimmed.replace(/^\/+/, '')}`;
+};
+
 const createCommentSchema = z.object({
   authorName: z.string().min(2, 'Name must be at least 2 characters').max(80).optional(),
   authorPhone: z
@@ -82,7 +97,7 @@ export const createPost = async (
       slug: slug.trim().toLowerCase(),
       summary: summary.trim(),
       content: cleanHtml,
-      thumbnail: thumbnail?.trim() || '',
+      thumbnail: normalizeImageUrl(thumbnail || '', ''),
       author: author?.trim() || 'Kai Dev',
       tags: tags ?? [],
       readingTime,
@@ -379,7 +394,7 @@ export const adminUpdatePost = async (req: Request, res: Response): Promise<void
   try {
     const post = await PostModel.findByIdAndUpdate(req.params.id, {
       title: title.trim(), slug: slug.trim().toLowerCase(), summary: summary.trim(),
-      content: sanitizeTiptapContent(content), thumbnail: thumbnail?.trim() || '', author: author?.trim() || 'Kai Dev', tags: tags ?? [],
+      content: sanitizeTiptapContent(content), thumbnail: normalizeImageUrl(thumbnail || '', ''), author: author?.trim() || 'Kai Dev', tags: tags ?? [],
       readingTime: calculateReadingTime(sanitizeTiptapContent(content)),
     }, { new: true, runValidators: true });
     if (!post) { res.status(404).json({ success: false, message: 'Post not found' }); return; }
@@ -418,11 +433,7 @@ export const getPostOgMeta = async (req: Request, res: Response): Promise<void> 
 
     const imgMatch = post.content?.match(/<img[^>]+src=["']([^"']+)["']/i);
     const contentImg = imgMatch?.[1]?.replace(/&amp;/g, '&');
-    let image = post.thumbnail?.trim() || contentImg || fallbackImage;
-
-    if (image.startsWith('/')) image = `${baseUrl}${image}`;
-    else if (image.startsWith('//')) image = `https:${image}`;
-    else if (!/^https?:\/\//i.test(image)) image = `${baseUrl}/${image.replace(/^\/+/, '')}`;
+    let image = normalizeImageUrl(post.thumbnail?.trim() || contentImg || fallbackImage, baseUrl);
 
     image = escapeHtml(image);
 
@@ -440,8 +451,6 @@ export const getPostOgMeta = async (req: Request, res: Response): Promise<void> 
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:image" content="${image}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${title}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
