@@ -66,6 +66,7 @@ jobs:
         uses: nwtgck/actions-netlify@v3.0
         with:
           publish-dir: './apps/web/dist'
+          netlify-config-path: './netlify.toml'
           production-branch: main
           github-token: ${{ secrets.GITHUB_TOKEN }}
           deploy-message: 'Deploy commit ${{ github.sha }}'
